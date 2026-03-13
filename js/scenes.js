@@ -322,12 +322,14 @@ export const scenes = {
 
       // Click handlers
       leftDoor.addEventListener('click', () => {
+        engine.audio.playClick();
         engine.gameState.firstPath = 'traditional';
         engine.trackEvent('door_chosen', { path: 'traditional' });
         engine.loadScene('trad_scoping_intro');
       });
 
       rightDoor.addEventListener('click', () => {
+        engine.audio.playClick();
         engine.gameState.firstPath = 'augmented';
         engine.trackEvent('door_chosen', { path: 'augmented' });
         engine.loadScene('aug_scoping_intro');
@@ -458,6 +460,7 @@ export const scenes = {
 
             if (day === 'Thu') {
               // --- Success ---
+              engine.audio.playSuccess();
               colCells.forEach((c) => {
                 c.classList.add('selected');
                 c.classList.remove('hint-pulse');
@@ -478,6 +481,7 @@ export const scenes = {
               });
             } else {
               // --- Fail: flash occupied cells ---
+              engine.audio.playReject();
               attempts++;
               attemptsEl.textContent = 'Scheduling attempts: ' + attempts;
 
@@ -914,6 +918,7 @@ export const scenes = {
           '<div class="door-title">[ HUMAN + AGENTIC CAPITAL ]</div>' +
           '<div class="door-subtitle">Hire smart. Amplify with agents. Ship.</div>';
         door.addEventListener('click', () => {
+          engine.audio.playClick();
           engine.trackEvent('door_chosen', { path: 'augmented' });
           engine.loadScene('aug_scoping_intro');
         });
@@ -923,6 +928,7 @@ export const scenes = {
           '<div class="door-title">[ HUMAN CAPITAL ]</div>' +
           '<div class="door-subtitle">Hire smart. Plan well. Execute.</div>';
         door.addEventListener('click', () => {
+          engine.audio.playClick();
           engine.trackEvent('door_chosen', { path: 'traditional' });
           engine.loadScene('trad_scoping_intro');
         });
@@ -1420,7 +1426,8 @@ export const scenes = {
         document.addEventListener('keydown', onKey);
       });
 
-      // --- Stamp "thud" animation ---
+      // --- Stamp "thud" animation + sound ---
+      engine.audio.playStampThud();
       stampBtn.classList.add('stamped');
       stampBtn.style.cursor = 'default';
       hint.style.display = 'none';

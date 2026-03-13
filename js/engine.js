@@ -16,6 +16,7 @@ import {
 
 import { scenes } from './scenes.js';
 import { Analytics } from './analytics.js';
+import { AudioEngine } from './audio.js';
 
 class GameEngine {
   constructor() {
@@ -45,6 +46,9 @@ class GameEngine {
 
     // Analytics
     this.analytics = new Analytics();
+
+    // Audio engine (generative ambient)
+    this.audio = new AudioEngine();
 
     // Keyboard navigation
     this._activeChoices = null;   // { choices, resolve } when presentChoices is waiting
@@ -103,6 +107,23 @@ class GameEngine {
       this.showDebugPanel();
     }
 
+    // Init audio on first user click (required by browser autoplay policy)
+    document.addEventListener('click', () => {
+      this.audio.init();
+    }, { once: true });
+
+    // Wire mute toggle button
+    const muteBtn = document.getElementById('mute-toggle');
+    if (muteBtn) {
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Don't count as "first click" for other handlers
+        this.audio.init(); // Ensure initialized
+        const muted = this.audio.toggleMute();
+        muteBtn.textContent = muted ? '\u{1F507}' : '\u{1F50A}';
+        muteBtn.classList.toggle('unmuted', !muted);
+      });
+    }
+
     // Flush analytics and send engagement on page unload
     window.addEventListener('beforeunload', () => {
       this.analytics.updateEngagement({
@@ -141,6 +162,9 @@ class GameEngine {
 
     // Update HUD
     this.updateHUD(scene);
+
+    // Set audio mood for this scene
+    this.setAudioMood(sceneId);
     this.updateDebugPanel();
 
     // Animate counters FIRST (before lines type, so context is visible)
@@ -212,6 +236,7 @@ class GameEngine {
         btn.appendChild(hint);
 
         btn.addEventListener('click', () => {
+          this.audio.playClick();
           // Disable all buttons immediately
           this.choicesEl.querySelectorAll('.choice-btn').forEach(b => {
             b.disabled = true;
@@ -235,6 +260,59 @@ class GameEngine {
       this.progressEl.textContent =
         `Chapter ${scene.chapter} of 4 \u2014 ${scene.chapterTitle || ''}`;
     }
+  }
+
+  /**
+   * Set the ambient audio mood based on the current scene.
+   */
+  setAudioMood(sceneId) {
+    const moodMap = {
+      'act1_opening': 'opening',
+      'act1_scenario': 'opening',
+      'act1_estimate': 'opening',
+      'act1_doors': 'opening',
+      'trad_scoping_intro': 'traditional',
+      'trad_scoping_fasttrack': 'traditional',
+      'trad_scoping_thorough': 'traditional',
+      'trad_scoping_converge': 'traditional',
+      'trad_building_intro': 'traditional',
+      'trad_building_inhouse': 'traditional_frustration',
+      'trad_building_thirdparty': 'traditional_frustration',
+      'trad_building_converge': 'traditional_frustration',
+      'trad_quality': 'traditional_frustration',
+      'trad_delivery': 'traditional',
+      'trad_transition': 'opening',
+      'act1_doors_return': 'opening',
+      'aug_scoping_intro': 'augmented',
+      'aug_scoping_catalog': 'augmented',
+      'aug_scoping_choice': 'augmented',
+      'aug_scoping_agentpick': 'augmented',
+      'aug_scoping_specify': 'augmented',
+      'aug_scoping_converge': 'augmented',
+      'aug_building_intro': 'augmented',
+      'aug_building_flag': 'augmented',
+      'aug_building_stats': 'augmented',
+      'aug_quality_intro': 'quality_gate',
+      'aug_quality_review': 'quality_gate',
+      'aug_quality_stamp': 'quality_gate',
+      'aug_quality_uat': 'quality_gate',
+      'aug_quality_tagline': 'quality_gate',
+      'aug_delivery': 'augmented',
+      'aug_transition': 'opening',
+      'reveal_pregap': 'silence',
+      'reveal_scorecard': 'reveal',
+      'reveal_hidden': 'reveal',
+      'reveal_message': 'reveal',
+      'reveal_annotations': 'reveal',
+      'epilogue_intro': 'epilogue',
+      'epilogue_day30': 'epilogue',
+      'epilogue_day90': 'epilogue',
+      'epilogue_day365': 'epilogue',
+      'epilogue_close': 'epilogue',
+      'cta_screen': 'epilogue',
+    };
+    const mood = moodMap[sceneId] || 'opening';
+    this.audio.setMood(mood);
   }
 
   /**
