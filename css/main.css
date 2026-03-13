@@ -342,3 +342,90 @@ html, body {
   margin-top: 32px;
   letter-spacing: 0.03em;
 }
+
+/* ---- Augmented Path — Terminal Specifics ---- */
+
+.terminal-block .terminal-line {
+  opacity: 1;
+}
+
+.catalog-scan .terminal-line {
+  transition: opacity 0.3s ease;
+}
+
+/* ---- Story Drop — warm interlude ---- */
+
+.story-drop-container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 20px 0;
+}
+
+.story-drop-container .terminal-line {
+  opacity: 1;
+}
+
+/* ---- Quality Gate — warm active state ---- */
+
+.quality-gate-active {
+  --accent: var(--accent-warm);
+  --glow: rgba(255, 152, 0, 0.15);
+}
+
+.quality-gate-active #grid-overlay {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 152, 0, 0.04) 0px,
+      rgba(255, 152, 0, 0.04) 1px,
+      transparent 1px,
+      transparent 60px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 152, 0, 0.04) 0px,
+      rgba(255, 152, 0, 0.04) 1px,
+      transparent 1px,
+      transparent 60px
+    );
+}
+
+.quality-gate-active .terminal-block {
+  border-color: rgba(255, 152, 0, 0.15);
+}
+
+.quality-gate-active .counter-value {
+  color: var(--accent-warm);
+}
+
+/* ---- Tagline — centered dramatic reveal ---- */
+
+.tagline-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  width: 100%;
+}
+
+.tagline-line {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  margin: 8px 0;
+  opacity: 0;
+  transform: translateY(15px) scale(0.97);
+}
+
+/* ---- AI Gateway Cost Ticker ---- */
+
+.cost-ticker {
+  font-size: 0.85rem;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+  margin-top: 16px;
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+}
