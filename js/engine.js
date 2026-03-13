@@ -143,6 +143,11 @@ class GameEngine {
     this.updateHUD(scene);
     this.updateDebugPanel();
 
+    // Animate counters FIRST (before lines type, so context is visible)
+    if (scene.counters) {
+      this.animateCounters(scene.counters); // fire and forget — don't await
+    }
+
     // Fade scene container in
     await fadeIn(this.sceneEl);
 
@@ -161,11 +166,6 @@ class GameEngine {
       await typeLines(this.sceneEl, sceneLines, 40, 800, () => this._skipTyping);
       this._typingActive = false;
       this._skipTyping = false;
-    }
-
-    // Animate counters if scene specifies them
-    if (scene.counters) {
-      await this.animateCounters(scene.counters);
     }
 
     // Present choices or auto-advance
@@ -256,17 +256,29 @@ class GameEngine {
     if (counters.tokenCost !== undefined)
       items.push({ label: 'AI Cost', value: counters.tokenCost, prefix: '$' });
 
-    this.countersEl.innerHTML = items.map(item =>
-      `<span class="counter-item">` +
-        `<span class="counter-label">${item.label}:</span> ` +
-        `<span class="counter-value" data-label="${item.label}">${item.prefix}0</span>` +
-      `</span>`
-    ).join('');
+    // Read previous counter values before rebuilding DOM
+    const prevValues = {};
+    if (this._lastCounters) {
+      Object.assign(prevValues, this._lastCounters);
+    }
 
-    // Animate each counter in parallel
+    this.countersEl.innerHTML = items.map(item => {
+      const fromVal = prevValues[item.label] || 0;
+      return `<span class="counter-item">` +
+        `<span class="counter-label">${item.label}:</span> ` +
+        `<span class="counter-value" data-label="${item.label}">${item.prefix}${Math.round(fromVal).toLocaleString()}</span>` +
+      `</span>`;
+    }).join('');
+
+    // Store current targets for next scene
+    this._lastCounters = {};
+    items.forEach(item => { this._lastCounters[item.label] = item.value; });
+
+    // Animate each counter from previous value to new value
     const promises = items.map(item => {
       const el = this.countersEl.querySelector(`[data-label="${item.label}"]`);
-      return counterTick(el, 0, item.value, 1.5, item.prefix);
+      const fromVal = prevValues[item.label] || 0;
+      return counterTick(el, fromVal, item.value, 1.5, item.prefix);
     });
 
     await Promise.all(promises);
