@@ -2013,6 +2013,96 @@ export const scenes = {
     },
   },
 
+  /* -------------------------------------------------------
+     Scene: Personalized Annotations — "YOUR DECISIONS"
+     ------------------------------------------------------- */
+  reveal_annotations: {
+    id: 'reveal_annotations',
+    chapter: 3,
+    chapterTitle: 'The Truth',
+    lines: null,
+    choices: null,
+    next: 'epilogue_intro',
+    pause: 4000,
+
+    async onEnter(engine) {
+      const gs = engine.gameState;
+
+      // Build annotations based on player choices
+      const annotations = [];
+
+      // Scoping choice
+      const scopeChoice = gs.choices?.trad_scoping_intro;
+      if (scopeChoice === 'fast_track') {
+        annotations.push('You fast-tracked scoping. It saved 12 days but cost 3 addendum meetings. The augmented path needed neither.');
+      } else if (scopeChoice === 'thorough') {
+        annotations.push('You chose thorough discovery. 21 days of interviews. The augmented path scoped in 2 hours.');
+      }
+
+      // Auth choice
+      const authChoice = gs.choices?.trad_building_intro;
+      if (authChoice === 'auth_inhouse') {
+        annotations.push('You built auth in-house. 6 weeks and 3 vulnerabilities. Databricks Apps SSO: zero weeks, zero vulnerabilities.');
+      } else if (authChoice === 'auth_thirdparty') {
+        annotations.push('You chose third-party auth. 4 weeks of procurement. Databricks Apps SSO: zero procurement, zero weeks.');
+      }
+
+      // Code review (augmented path)
+      if (gs.caughtDateBug === true) {
+        annotations.push('You caught the 7-day default in code review. That\'s the quality gate working as designed.');
+      } else if (gs.caughtDateBug === false) {
+        annotations.push('You approved the 7-day default. The business team noticed a month later. In the augmented path, the feedback loop is minutes, not months.');
+      }
+
+      // Bug triage (traditional path — gracefully handle undefined)
+      if (gs.bugTriage) {
+        const { fixed, shipped } = gs.bugTriage;
+        annotations.push(`You fixed ${fixed} bugs and shipped ${shipped}. The augmented path shipped zero bugs at 94% test coverage.`);
+      }
+
+      // Estimate
+      if (gs.playerEstimate) {
+        const est = gs.playerEstimate;
+        annotations.push(`You estimated ${est.label}. The traditional path took 147 days. The augmented path took 3.5 days.`);
+      }
+
+      // If no annotations were generated, skip gracefully
+      if (annotations.length === 0) {
+        return;
+      }
+
+      // Container
+      const container = document.createElement('div');
+      container.className = 'annotations-container';
+      engine.sceneEl.appendChild(container);
+
+      // Header
+      const header = document.createElement('div');
+      header.className = 'annotations-header';
+      header.textContent = 'YOUR DECISIONS';
+      container.appendChild(header);
+      gsap.set(header, { opacity: 0 });
+      await new Promise((resolve) => {
+        gsap.to(header, { opacity: 1, duration: 0.8, ease: 'power2.out', onComplete: resolve });
+      });
+
+      await engine.wait(800);
+
+      // Build annotation rows
+      const rowEls = [];
+      for (const text of annotations) {
+        const row = document.createElement('div');
+        row.className = 'annotation-row';
+        row.textContent = text;
+        container.appendChild(row);
+        rowEls.push(row);
+      }
+
+      // Stagger reveal
+      await staggerReveal(rowEls, 0.4);
+    },
+  },
+
   /* =============================================================
      ACT 3.5 — DAY TWO (Epilogue)
      ============================================================= */

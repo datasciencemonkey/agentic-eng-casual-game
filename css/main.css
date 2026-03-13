@@ -906,6 +906,60 @@ html, body {
   /* empty top-left cell */
 }
 
+/* ---- Consequence Echoes ---- */
+
+.terminal-line.echo {
+  border-left: 2px solid var(--warning);
+  padding-left: 12px;
+  margin-left: 8px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.terminal-line.echo::before {
+  content: '[your call]';
+  color: var(--text-dim);
+  font-size: 0.65rem;
+  margin-right: 8px;
+}
+
+.terminal-line.echo.agent {
+  border-left-color: var(--terminal-green);
+}
+
+.terminal-line.echo.agent::before {
+  content: '[your call]';
+  color: var(--terminal-green);
+}
+
+/* ---- Scorecard Annotations ---- */
+
+.annotations-container {
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.annotations-header {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.annotation-row {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  padding: 10px 0 10px 16px;
+  border-left: 2px solid rgba(0, 229, 255, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  margin: 4px 0;
+  line-height: 1.5;
+  opacity: 0;
+}
+
 /* ---- Presentation Mode (16:9 optimization) ---- */
 
 @media (min-width: 1200px) and (min-height: 700px) {
