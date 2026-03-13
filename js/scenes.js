@@ -3,6 +3,7 @@
    ============================================================ */
 
 import { typeLines, doorReveal, screenShift, staggerReveal, fadeIn, counterTick } from './animations.js';
+import { storyDrops } from './stories.js';
 
 export const scenes = {
 
@@ -694,6 +695,14 @@ export const scenes = {
     pause: 3000,
 
     async onEnter(engine) {
+      // Select story drop based on industry URL param
+      const params = new URLSearchParams(window.location.search);
+      const industry = params.get('industry') || engine.industryTag || 'default';
+      const story = storyDrops[industry] || storyDrops.default;
+
+      // Track which story was shown
+      engine.trackEvent('story_viewed', { industry, storyTitle: story.title });
+
       // Shift to warm palette
       await screenShift('#0a0a0f', '#1a1520', 1.5);
 
@@ -702,22 +711,14 @@ export const scenes = {
       engine.sceneEl.appendChild(container);
       engine.sceneEl.classList.add('story-drop');
 
-      await typeLines(container, [
-        { text: 'MEANWHILE \u2014 at a consumer goods company...', pause: 1500, charsPerSec: 30 },
+      // Build typed lines: title first, then story lines
+      const typedLines = [
+        { text: story.title, pause: 1500, charsPerSec: 30 },
         { text: '', pause: 500 },
-        { text: 'A data analyst \u2014 not a developer \u2014 needed a', pause: 800, charsPerSec: 30 },
-        { text: "supply chain visibility app.", pause: 800, charsPerSec: 30 },
-        { text: "Three data sources. Three different teams' spreadsheets.", pause: 800, charsPerSec: 30 },
-        { text: 'An SI quoted 6 months and $400K.', pause: 1500, charsPerSec: 30 },
-        { text: '', pause: 500 },
-        { text: 'She opened a terminal on Databricks Apps.', pause: 800, charsPerSec: 30 },
-        { text: 'Unity Catalog already governed the data.', pause: 800, charsPerSec: 30 },
-        { text: 'The agent bridged the silos in hours.', pause: 800, charsPerSec: 30 },
-        { text: 'She reviewed every line. Pushed back twice.', pause: 800, charsPerSec: 30 },
-        { text: 'Shipped it in a day.', pause: 1500, charsPerSec: 30 },
-        { text: '', pause: 500 },
-        { text: "It's still running in production.", pause: 2000, charsPerSec: 25 },
-      ], 30, 800);
+        ...story.lines.map(line => ({ ...line, charsPerSec: 30 })),
+      ];
+
+      await typeLines(container, typedLines, 30, 800);
 
       // Pause to let it sink in
       await engine.wait(3000);

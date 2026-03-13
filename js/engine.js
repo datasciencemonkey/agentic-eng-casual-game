@@ -26,21 +26,25 @@ class GameEngine {
     this.appEl = document.getElementById('app');
 
     this.currentSceneId = null;
+    // Read URL personalization params early so they're available to scenes
+    const params = new URLSearchParams(window.location.search);
+    this.accountTag = params.get('account') || null;
+    this.industryTag = params.get('industry') || 'default';
+    this.debugMode = params.get('debug') === 'true';
+
     this.gameState = {
       firstPath: null,        // 'traditional' or 'augmented'
       pathsCompleted: [],
       choices: {},             // { sceneId: chosenOption }
       events: [],              // analytics events
       startTime: Date.now(),
+      industryTag: this.industryTag,
+      accountTag: this.accountTag,
     };
     this.sceneHistory = [];
 
     // Analytics
     this.analytics = new Analytics();
-    const params = new URLSearchParams(window.location.search);
-    this.accountTag = params.get('account');
-    this.industryTag = params.get('industry');
-    this.debugMode = params.get('debug') === 'true';
 
     // Keyboard navigation
     this._activeChoices = null;   // { choices, resolve } when presentChoices is waiting
