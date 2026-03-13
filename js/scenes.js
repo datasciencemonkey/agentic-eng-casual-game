@@ -1334,4 +1334,258 @@ export const scenes = {
     },
   },
 
+  /* =============================================================
+     ACT 3.5 — DAY TWO (Epilogue)
+     ============================================================= */
+
+  /* -------------------------------------------------------
+     Epilogue Intro — "What Happens Next"
+     ------------------------------------------------------- */
+  epilogue_intro: {
+    id: 'epilogue_intro',
+    chapter: 4,
+    chapterTitle: 'What Happens Next',
+    lines: [
+      { text: 'Day 1 was impressive. But you\'ve been here before.', pause: 2000, charsPerSec: 25 },
+      { text: 'The real question is what happens on Day 30.', pause: 2000, charsPerSec: 25 },
+    ],
+    next: 'epilogue_day30',
+    pause: 2000,
+  },
+
+  /* -------------------------------------------------------
+     Epilogue — Day 30
+     ------------------------------------------------------- */
+  epilogue_day30: {
+    id: 'epilogue_day30',
+    chapter: 4,
+    chapterTitle: 'What Happens Next',
+    lines: null,
+    choices: null,
+    next: 'epilogue_day90',
+    pause: 2000,
+
+    async onEnter(engine) {
+      const block = document.createElement('div');
+      block.className = 'terminal-block';
+      engine.sceneEl.appendChild(block);
+
+      await typeLines(block, [
+        { text: 'Day 30:', pause: 1200, charsPerSec: 30 },
+        { text: 'The data schema changes. A new column is added to customer_metrics.', pause: 1000, charsPerSec: 30 },
+        { text: 'Unity Catalog lineage flags every downstream dependency.', pause: 1000, charsPerSec: 30 },
+        { text: 'The agent proposes a migration. You review and approve.', pause: 1000, charsPerSec: 30 },
+        { text: 'Downtime: 0.', pause: 1500, charsPerSec: 30 },
+      ], 30, 1000);
+    },
+  },
+
+  /* -------------------------------------------------------
+     Epilogue — Day 90
+     ------------------------------------------------------- */
+  epilogue_day90: {
+    id: 'epilogue_day90',
+    chapter: 4,
+    chapterTitle: 'What Happens Next',
+    lines: null,
+    choices: null,
+    next: 'epilogue_day365',
+    pause: 2000,
+
+    async onEnter(engine) {
+      const block = document.createElement('div');
+      block.className = 'terminal-block';
+      engine.sceneEl.appendChild(block);
+
+      await typeLines(block, [
+        { text: 'Day 90:', pause: 1200, charsPerSec: 30 },
+        { text: 'The churn model starts drifting. MLflow monitoring catches it.', pause: 1000, charsPerSec: 30 },
+        { text: 'Alert fires. The agent retrains on fresh data.', pause: 1000, charsPerSec: 30 },
+        { text: 'You review the evaluation metrics. Approve the new version.', pause: 1000, charsPerSec: 30 },
+        { text: 'Users never notice.', pause: 1500, charsPerSec: 30 },
+      ], 30, 1000);
+    },
+  },
+
+  /* -------------------------------------------------------
+     Epilogue — Day 365
+     ------------------------------------------------------- */
+  epilogue_day365: {
+    id: 'epilogue_day365',
+    chapter: 4,
+    chapterTitle: 'What Happens Next',
+    lines: null,
+    choices: null,
+    next: 'epilogue_close',
+    pause: 2000,
+
+    async onEnter(engine) {
+      const block = document.createElement('div');
+      block.className = 'terminal-block';
+      engine.sceneEl.appendChild(block);
+
+      await typeLines(block, [
+        { text: 'Day 365:', pause: 1200, charsPerSec: 30 },
+        { text: 'The CEO asks for a mobile version.', pause: 1000, charsPerSec: 30 },
+        { text: 'Same agent. Same catalog. Same governance.', pause: 1000, charsPerSec: 30 },
+        { text: 'You ship it in a day.', pause: 1000, charsPerSec: 30 },
+        { text: 'Again.', pause: 1500, charsPerSec: 25 },
+      ], 30, 1000);
+    },
+  },
+
+  /* -------------------------------------------------------
+     Epilogue — Close ("Development isn't a simulation.")
+     ------------------------------------------------------- */
+  epilogue_close: {
+    id: 'epilogue_close',
+    chapter: 4,
+    chapterTitle: 'What Happens Next',
+    lines: null,
+    choices: null,
+    next: 'cta_screen',
+    pause: 4000,
+
+    async onEnter(engine) {
+      const container = document.createElement('div');
+      container.className = 'epilogue-close-text';
+      engine.sceneEl.appendChild(container);
+
+      await typeLines(container, [
+        { text: 'Development isn\'t a simulation.', pause: 2000, charsPerSec: 20 },
+      ], 20, 0);
+
+      await engine.wait(2000);
+
+      await typeLines(container, [
+        { text: 'But it doesn\'t have to feel like one.', pause: 0, charsPerSec: 20 },
+      ], 20, 0);
+    },
+  },
+
+  /* -------------------------------------------------------
+     CTA Screen — terminal-command CTAs + replay prompt
+     ------------------------------------------------------- */
+  cta_screen: {
+    id: 'cta_screen',
+    lines: null,
+    choices: null,
+    next: null,
+
+    async onEnter(engine) {
+      // 5 seconds of silence (black screen)
+      await engine.wait(5000);
+
+      // Build CTA container
+      const container = document.createElement('div');
+      container.className = 'cta-container';
+      engine.sceneEl.appendChild(container);
+
+      // Header
+      const header = document.createElement('div');
+      header.className = 'cta-header';
+      header.textContent = '> WHAT NEXT?';
+      container.appendChild(header);
+
+      // CTA definitions
+      const gameUrl = window.location.href;
+      const ctaDefs = [
+        {
+          command: 'see-it-live',
+          description: 'Watch the full build, uncut.',
+          href: '#',
+          trackId: 'see-it-live',
+        },
+        {
+          command: 'try-it-yourself',
+          description: 'Run this scenario in a Databricks workspace.',
+          href: '#',
+          trackId: 'try-it-yourself',
+        },
+        {
+          command: 'share',
+          description: 'Send this to your engineering leadership.',
+          href: `mailto:?subject=${encodeURIComponent('Worth 8 minutes \u2014 play this before our Thursday meeting')}&body=${encodeURIComponent('Play this before our Thursday meeting:\n\n' + gameUrl)}`,
+          trackId: 'share',
+        },
+      ];
+
+      // Build CTA items
+      const ctaEls = [];
+      for (const cta of ctaDefs) {
+        const item = document.createElement('div');
+        item.className = 'cta-item';
+
+        const cmd = document.createElement('span');
+        cmd.className = 'cta-command';
+        cmd.textContent = cta.command;
+
+        const arrow = document.createElement('span');
+        arrow.className = 'cta-arrow';
+        arrow.textContent = '\u2192';
+
+        const desc = document.createElement('span');
+        desc.className = 'cta-description';
+        desc.textContent = cta.description;
+
+        item.appendChild(cmd);
+        item.appendChild(arrow);
+        item.appendChild(desc);
+
+        item.addEventListener('click', () => {
+          engine.trackEvent('cta_clicked', { cta: cta.trackId });
+          if (cta.trackId === 'share') {
+            window.location.href = cta.href;
+          } else {
+            window.open(cta.href, '_blank');
+          }
+        });
+
+        container.appendChild(item);
+        ctaEls.push(item);
+      }
+
+      // Footer
+      const footer = document.createElement('div');
+      footer.className = 'cta-footer';
+      footer.textContent = 'Built on Databricks Apps. Governed by Unity Catalog. Traced by MLflow. Powered by any model you choose.';
+      container.appendChild(footer);
+
+      // Stagger-reveal CTAs
+      await staggerReveal(ctaEls, 0.3);
+
+      // Fade in footer
+      gsap.to(footer, { opacity: 1, duration: 0.8, ease: 'power2.out' });
+
+      // Replay prompt logic
+      await engine.wait(5000);
+
+      const replay = document.createElement('div');
+      replay.className = 'replay-prompt';
+      container.appendChild(replay);
+
+      if (engine.gameState.pathsCompleted.length === 1) {
+        replay.innerHTML =
+          'You\'ve seen one path. Play the other? The contrast is the point. ' +
+          '<span class="replay-link">Play again.</span>';
+      } else {
+        replay.innerHTML =
+          'Different choices. Same structural constraints. ' +
+          'The bottleneck was never the decisions. It was the architecture.';
+      }
+
+      // Replay link handler
+      const replayLink = replay.querySelector('.replay-link');
+      if (replayLink) {
+        replayLink.addEventListener('click', () => {
+          engine.trackEvent('replay_clicked', {});
+          engine.loadScene('act1_doors_return');
+        });
+      }
+
+      // Fade in the replay prompt
+      gsap.to(replay, { opacity: 1, duration: 0.8, ease: 'power2.out' });
+    },
+  },
+
 };
