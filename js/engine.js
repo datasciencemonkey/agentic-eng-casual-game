@@ -165,6 +165,7 @@ class GameEngine {
 
     // Set audio mood for this scene
     this.setAudioMood(sceneId);
+    this.updateOrb(sceneId);
     this.updateDebugPanel();
 
     // Animate counters FIRST (before lines type, so context is visible)
@@ -218,9 +219,13 @@ class GameEngine {
     return new Promise((resolve) => {
       this.choicesEl.innerHTML = '';
 
+      // Orb enters waiting state
+      this.orbWaiting();
+
       // Store for keyboard handler
       this._activeChoices = { choices, resolve: (choice) => {
         this._activeChoices = null;
+        this.orbFlash();
         resolve(choice);
       }};
 
@@ -242,6 +247,7 @@ class GameEngine {
             b.disabled = true;
           });
           this._activeChoices = null;
+          this.orbFlash();
           resolve(choice);
         });
 
@@ -380,6 +386,58 @@ class GameEngine {
    */
   wait(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  /* ---- Guide Orb ---- */
+
+  /**
+   * Set the orb's base state for a given scene.
+   */
+  updateOrb(sceneId) {
+    const orb = document.getElementById('guide-orb');
+    if (!orb) return;
+
+    // Reset classes
+    orb.className = '';
+
+    // Determine orb state based on scene
+    if (sceneId.startsWith('trad_')) {
+      orb.classList.add('orb-idle', 'orb-muted');
+    } else if (sceneId.startsWith('aug_quality')) {
+      orb.classList.add('orb-idle', 'orb-warm');
+    } else if (sceneId.startsWith('aug_')) {
+      orb.classList.add('orb-idle');
+    } else if (sceneId.startsWith('reveal_') || sceneId === 'reveal_pregap') {
+      orb.classList.add('orb-dim');
+    } else if (sceneId.startsWith('epilogue_') || sceneId === 'cta_screen') {
+      orb.classList.add('orb-idle', 'orb-warm');
+    } else {
+      orb.classList.add('orb-idle');
+    }
+  }
+
+  /**
+   * Switch orb to "waiting for input" state — quicker pulse, drift up.
+   */
+  orbWaiting() {
+    const orb = document.getElementById('guide-orb');
+    if (!orb) return;
+    orb.classList.remove('orb-idle');
+    orb.classList.add('orb-waiting', 'orb-drift-up');
+  }
+
+  /**
+   * Flash the orb on player action, then return to idle.
+   */
+  orbFlash() {
+    const orb = document.getElementById('guide-orb');
+    if (!orb) return;
+    orb.classList.remove('orb-waiting', 'orb-drift-up');
+    orb.classList.add('orb-flash');
+    setTimeout(() => {
+      orb.classList.remove('orb-flash');
+      orb.classList.add('orb-idle');
+    }, 400);
   }
 
   /**

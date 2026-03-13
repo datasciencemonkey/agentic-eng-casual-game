@@ -200,6 +200,7 @@ export const scenes = {
       ];
 
       engine.choicesEl.innerHTML = '';
+      engine.orbWaiting();
       estimates.forEach((est, idx) => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
@@ -216,6 +217,7 @@ export const scenes = {
             b.disabled = true;
           });
           engine._activeChoices = null;
+          engine.orbFlash();
 
           // Store estimate on gameState
           engine.gameState.playerEstimate = {
@@ -248,6 +250,7 @@ export const scenes = {
           engine.choicesEl.querySelectorAll('.choice-btn').forEach(b => {
             b.disabled = true;
           });
+          engine.orbFlash();
 
           engine.gameState.playerEstimate = {
             label: est.label,
@@ -320,9 +323,13 @@ export const scenes = {
       // Fade in the hint
       gsap.to(hint, { opacity: 1, duration: 0.6, ease: 'power2.out' });
 
+      // Orb enters waiting state for door selection
+      engine.orbWaiting();
+
       // Click handlers
       leftDoor.addEventListener('click', () => {
         engine.audio.playClick();
+        engine.orbFlash();
         engine.gameState.firstPath = 'traditional';
         engine.trackEvent('door_chosen', { path: 'traditional' });
         engine.loadScene('trad_scoping_intro');
@@ -330,6 +337,7 @@ export const scenes = {
 
       rightDoor.addEventListener('click', () => {
         engine.audio.playClick();
+        engine.orbFlash();
         engine.gameState.firstPath = 'augmented';
         engine.trackEvent('door_chosen', { path: 'augmented' });
         engine.loadScene('aug_scoping_intro');
@@ -449,6 +457,9 @@ export const scenes = {
       // Fade the grid in
       await fadeIn(gridEl);
 
+      // Orb: waiting for calendar selection
+      engine.orbWaiting();
+
       // --- 3. Wait for the player to find Thursday ---
       let attempts = 0;
 
@@ -461,6 +472,7 @@ export const scenes = {
             if (day === 'Thu') {
               // --- Success ---
               engine.audio.playSuccess();
+              engine.orbFlash();
               colCells.forEach((c) => {
                 c.classList.add('selected');
                 c.classList.remove('hint-pulse');
@@ -530,10 +542,12 @@ export const scenes = {
       ];
 
       engine.choicesEl.innerHTML = '';
+      engine.orbWaiting();
 
       const choicePromise = new Promise((resolve) => {
         engine._activeChoices = { choices, resolve: (choice) => {
           engine._activeChoices = null;
+          engine.orbFlash();
           resolve(choice);
         }};
 
@@ -552,6 +566,7 @@ export const scenes = {
               b.disabled = true;
             });
             engine._activeChoices = null;
+            engine.orbFlash();
             resolve(choice);
           });
 
@@ -787,6 +802,9 @@ export const scenes = {
       gsap.set(rows, { opacity: 0, y: 12 });
       await staggerReveal(rows, 0.1);
 
+      // Orb: waiting for bug triage
+      engine.orbWaiting();
+
       // --- Delegated click handler ---
       const allResolved = new Promise((resolveAll) => {
         inbox.addEventListener('click', (e) => {
@@ -817,6 +835,7 @@ export const scenes = {
 
           resolved++;
           if (resolved === bugs.length) {
+            engine.orbFlash();
             resolveAll();
           }
         });
@@ -919,6 +938,7 @@ export const scenes = {
           '<div class="door-subtitle">Hire smart. Amplify with agents. Ship.</div>';
         door.addEventListener('click', () => {
           engine.audio.playClick();
+          engine.orbFlash();
           engine.trackEvent('door_chosen', { path: 'augmented' });
           engine.loadScene('aug_scoping_intro');
         });
@@ -929,6 +949,7 @@ export const scenes = {
           '<div class="door-subtitle">Hire smart. Plan well. Execute.</div>';
         door.addEventListener('click', () => {
           engine.audio.playClick();
+          engine.orbFlash();
           engine.trackEvent('door_chosen', { path: 'traditional' });
           engine.loadScene('trad_scoping_intro');
         });
@@ -947,6 +968,9 @@ export const scenes = {
           onComplete: resolve,
         });
       });
+
+      // Orb: waiting for door selection
+      engine.orbWaiting();
     },
   },
 
@@ -1334,12 +1358,18 @@ export const scenes = {
 
       const decisions = [];
 
+      // Orb: waiting for code review decisions
+      engine.orbWaiting();
+
       // --- Show cards one at a time ---
       for (const card of cards) {
         const decision = await _showReviewCard(engine, card);
         decisions.push(decision);
         engine.trackEvent('code_review', { card: card.index, decision });
       }
+
+      // Orb: all reviews done
+      engine.orbFlash();
 
       // --- Outcome text ---
       await engine.wait(600);
@@ -1409,6 +1439,9 @@ export const scenes = {
         });
       });
 
+      // Orb: waiting for stamp
+      engine.orbWaiting();
+
       // Wait for click or Enter key
       await new Promise((resolve) => {
         function onStamp() {
@@ -1427,6 +1460,7 @@ export const scenes = {
       });
 
       // --- Stamp "thud" animation + sound ---
+      engine.orbFlash();
       engine.audio.playStampThud();
       stampBtn.classList.add('stamped');
       stampBtn.style.cursor = 'default';
