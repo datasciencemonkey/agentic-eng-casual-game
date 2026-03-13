@@ -283,3 +283,62 @@ html, body {
   background: rgba(0, 229, 255, 0.15);
   border-radius: 2px;
 }
+
+/* ---- Door Selection ---- */
+
+.doors-container {
+  display: flex;
+  flex-direction: row;
+  gap: 40px;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  margin: 40px 0 20px;
+}
+
+.door {
+  background: rgba(10, 10, 15, 0.8);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 8px;
+  padding: 40px 48px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  min-width: 280px;
+}
+
+.door:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 30px var(--glow), inset 0 0 30px rgba(0, 229, 255, 0.05);
+  transform: translateY(-4px);
+}
+
+.door-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.door-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.doors-hint {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  margin-top: 24px;
+  letter-spacing: 0.03em;
+}
+
+.time-hint {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  margin-top: 32px;
+  letter-spacing: 0.03em;
+}
