@@ -3,7 +3,6 @@
    ============================================================ */
 
 import { typeLines, doorReveal, screenShift, staggerReveal, fadeIn, counterTick } from './animations.js';
-import { storyDrops } from './stories.js';
 
 export const scenes = {
 
@@ -627,7 +626,7 @@ export const scenes = {
     chapterTitle: 'The Build',
     lines: null,
     choices: null,
-    next: 'aug_building_storydrop',
+    next: 'aug_building_stats',
     pause: 1500,
 
     async onEnter(engine) {
@@ -679,53 +678,6 @@ export const scenes = {
           charsPerSec: 30,
         },
       ], 30, 1000);
-    },
-  },
-
-  /* -------------------------------------------------------
-     Stage 2: Building — THE STORY DROP
-     ------------------------------------------------------- */
-  aug_building_storydrop: {
-    id: 'aug_building_storydrop',
-    chapter: 2,
-    chapterTitle: 'The Build',
-    lines: null,
-    choices: null,
-    next: 'aug_building_stats',
-    pause: 3000,
-
-    async onEnter(engine) {
-      // Select story drop based on industry URL param
-      const params = new URLSearchParams(window.location.search);
-      const industry = params.get('industry') || engine.industryTag || 'default';
-      const story = storyDrops[industry] || storyDrops.default;
-
-      // Track which story was shown
-      engine.trackEvent('story_viewed', { industry, storyTitle: story.title });
-
-      // Shift to warm palette
-      await screenShift('#0a0a0f', '#1a1520', 1.5);
-
-      const container = document.createElement('div');
-      container.className = 'story-drop-container';
-      engine.sceneEl.appendChild(container);
-      engine.sceneEl.classList.add('story-drop');
-
-      // Build typed lines: title first, then story lines
-      const typedLines = [
-        { text: story.title, pause: 1500, charsPerSec: 30 },
-        { text: '', pause: 500 },
-        ...story.lines.map(line => ({ ...line, charsPerSec: 30 })),
-      ];
-
-      await typeLines(container, typedLines, 30, 800);
-
-      // Pause to let it sink in
-      await engine.wait(3000);
-
-      // Shift back to dark
-      engine.sceneEl.classList.remove('story-drop');
-      await screenShift('#1a1520', '#0a0a0f', 1.5);
     },
   },
 
