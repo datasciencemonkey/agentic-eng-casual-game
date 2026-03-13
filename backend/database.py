@@ -1,7 +1,8 @@
 import aiosqlite
 import os
 
-DB_PATH = os.environ.get("DB_PATH", "data/analytics.db")
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB_PATH = os.environ.get("DB_PATH", os.path.join(_PROJECT_ROOT, "data", "analytics.db"))
 
 async def init_db():
     """Create tables if they don't exist."""
