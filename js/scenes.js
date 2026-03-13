@@ -2,7 +2,7 @@
    scenes.js — Scene definitions for "Is Dev a Simulation?"
    ============================================================ */
 
-import { typeLines, doorReveal, screenShift, staggerReveal, fadeIn, counterTick } from './animations.js';
+import { typeLines, typewriter, doorReveal, screenShift, staggerReveal, fadeIn, counterTick } from './animations.js';
 
 export const scenes = {
 
@@ -31,7 +31,7 @@ export const scenes = {
     chapterTitle: 'The Brief',
     lines: null,
     choices: null,
-    next: 'act1_doors',
+    next: 'act1_estimate',
     pause: 2000,
 
     async onEnter(engine) {
@@ -58,6 +58,108 @@ export const scenes = {
       engine.sceneEl.appendChild(hint);
       hint.style.opacity = '0';
       gsap.to(hint, { opacity: 1, duration: 0.6, ease: 'power2.out' });
+    },
+  },
+
+  /* -------------------------------------------------------
+     Act 1, Scene 2b — Estimation Bet (before door selection)
+     ------------------------------------------------------- */
+  act1_estimate: {
+    id: 'act1_estimate',
+    chapter: 1,
+    chapterTitle: 'The Brief',
+    lines: null,
+    choices: null,
+    next: null,
+
+    async onEnter(engine) {
+      const lineEl = document.createElement('div');
+      lineEl.className = 'terminal-line';
+      engine.sceneEl.appendChild(lineEl);
+      gsap.set(lineEl, { opacity: 1 });
+
+      await typewriter(lineEl, 'Before you choose a path — how long would this take your team?', 30);
+
+      await engine.wait(800);
+
+      // Build estimate buttons in the choices container
+      const estimates = [
+        { id: '3_months', label: '3 months', days: 90, cost: 180000 },
+        { id: '6_months', label: '6 months', days: 180, cost: 380000 },
+        { id: '1_year', label: 'A year', days: 365, cost: 750000 },
+      ];
+
+      engine.choicesEl.innerHTML = '';
+      estimates.forEach((est, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = est.label;
+
+        const hint = document.createElement('span');
+        hint.className = 'key-hint';
+        hint.textContent = ` [${idx + 1}]`;
+        btn.appendChild(hint);
+
+        btn.addEventListener('click', async () => {
+          // Disable all buttons
+          engine.choicesEl.querySelectorAll('.choice-btn').forEach(b => {
+            b.disabled = true;
+          });
+          engine._activeChoices = null;
+
+          // Store estimate on gameState
+          engine.gameState.playerEstimate = {
+            label: est.label,
+            days: est.days,
+            cost: est.cost,
+          };
+
+          engine.trackEvent('estimate_made', { estimate: est.label });
+
+          // Type "Noted." with a pause
+          const notedEl = document.createElement('div');
+          notedEl.className = 'terminal-line';
+          engine.sceneEl.appendChild(notedEl);
+          gsap.set(notedEl, { opacity: 1 });
+          await typewriter(notedEl, 'Noted.', 30);
+
+          await engine.wait(1000);
+
+          engine.loadScene('act1_doors');
+        });
+
+        engine.choicesEl.appendChild(btn);
+      });
+
+      // Enable keyboard selection for 3 choices
+      engine._activeChoices = {
+        choices: estimates,
+        resolve: async (est) => {
+          engine.choicesEl.querySelectorAll('.choice-btn').forEach(b => {
+            b.disabled = true;
+          });
+
+          engine.gameState.playerEstimate = {
+            label: est.label,
+            days: est.days,
+            cost: est.cost,
+          };
+
+          engine.trackEvent('estimate_made', { estimate: est.label });
+
+          const notedEl = document.createElement('div');
+          notedEl.className = 'terminal-line';
+          engine.sceneEl.appendChild(notedEl);
+          gsap.set(notedEl, { opacity: 1 });
+          await typewriter(notedEl, 'Noted.', 30);
+
+          await engine.wait(1000);
+
+          engine.loadScene('act1_doors');
+        },
+      };
+
+      await fadeIn(engine.choicesEl);
     },
   },
 
@@ -335,7 +437,7 @@ export const scenes = {
       if (state.pathsCompleted.length === 1) {
         return 'trad_transition';
       }
-      return 'reveal_scorecard';
+      return 'reveal_pregap';
     },
     pause: 2000,
   },
@@ -935,7 +1037,7 @@ export const scenes = {
       if (state.pathsCompleted.length === 1) {
         return 'aug_transition';
       }
-      return 'reveal_scorecard';
+      return 'reveal_pregap';
     },
     pause: 2000,
 
@@ -1003,6 +1105,52 @@ export const scenes = {
      ============================================================= */
 
   /* -------------------------------------------------------
+     Scene: Reveal Pause — dramatic silence before scorecard
+     ------------------------------------------------------- */
+  reveal_pregap: {
+    id: 'reveal_pregap',
+    chapter: 3,
+    chapterTitle: 'The Truth',
+    lines: null,
+    choices: null,
+    next: 'reveal_scorecard',
+    pause: 5000,
+
+    async onEnter(engine) {
+      // Clear HUD counters for clean look
+      engine.countersEl.innerHTML = '';
+
+      const container = document.createElement('div');
+      container.className = 'tagline-container';
+      engine.sceneEl.appendChild(container);
+
+      const line1 = document.createElement('div');
+      line1.className = 'tagline-line';
+      line1.textContent = 'Before we show you the numbers \u2014';
+      container.appendChild(line1);
+
+      const line2 = document.createElement('div');
+      line2.className = 'tagline-line';
+      line2.textContent = 'what do you think the gap is?';
+      container.appendChild(line2);
+
+      // Animate line 1
+      await new Promise(r => gsap.to(line1, {
+        opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', onComplete: r
+      }));
+
+      await engine.wait(2000);
+
+      // Animate line 2
+      await new Promise(r => gsap.to(line2, {
+        opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', onComplete: r
+      }));
+
+      // 5 seconds of silence — the SA asks the room
+    },
+  },
+
+  /* -------------------------------------------------------
      Scene: Scorecard — side-by-side comparison
      ------------------------------------------------------- */
   reveal_scorecard: {
@@ -1020,6 +1168,15 @@ export const scenes = {
 
       // Clear HUD counters — this is a clean reveal
       engine.countersEl.innerHTML = '';
+
+      // -- Show player estimate annotation if available --
+      if (engine.gameState.playerEstimate) {
+        const annotation = document.createElement('div');
+        annotation.className = 'estimate-annotation';
+        annotation.textContent = `Your estimate: ${engine.gameState.playerEstimate.label}`;
+        engine.sceneEl.appendChild(annotation);
+        gsap.to(annotation, { opacity: 1, duration: 0.6, ease: 'power2.out' });
+      }
 
       // -- Build scorecard DOM --
       const scorecard = document.createElement('div');

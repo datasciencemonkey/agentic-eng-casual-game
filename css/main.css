@@ -531,6 +531,17 @@ html, body {
   margin: 0 auto;
 }
 
+/* ---- Estimate Annotation ---- */
+
+.estimate-annotation {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+  opacity: 0;
+}
+
 /* ---- Scorecard ---- */
 
 .scorecard {
@@ -632,6 +643,166 @@ html, body {
   font-size: 0.7em;
   color: var(--text-dim);
   margin-left: 4px;
+}
+
+/* ---- Code Review Cards ---- */
+
+.review-card {
+  background: #050508;
+  border: 1px solid rgba(0, 229, 255, 0.12);
+  border-radius: 6px;
+  padding: 20px 24px;
+  margin: 12px 0;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.review-card-header {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.review-card-separator {
+  border-top: 1px solid rgba(0, 229, 255, 0.1);
+  margin: 8px 0;
+}
+
+.review-card-decision {
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.review-card-code {
+  background: #020204;
+  border-radius: 4px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  color: var(--terminal-green);
+  margin: 12px 0;
+  white-space: pre;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.review-card-reasoning {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  font-style: italic;
+  margin: 8px 0 16px;
+  line-height: 1.5;
+}
+
+.review-card-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.review-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: transparent;
+  letter-spacing: 0.03em;
+}
+
+.review-btn.approve {
+  border: 1px solid rgba(76, 175, 80, 0.4);
+  color: var(--terminal-green);
+}
+
+.review-btn.approve:hover {
+  border-color: var(--terminal-green);
+  box-shadow: 0 0 15px rgba(76, 175, 80, 0.2);
+}
+
+.review-btn.flag {
+  border: 1px solid rgba(255, 171, 0, 0.4);
+  color: var(--warning);
+}
+
+.review-btn.flag:hover {
+  border-color: var(--warning);
+  box-shadow: 0 0 15px rgba(255, 171, 0, 0.2);
+}
+
+.review-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+  box-shadow: none;
+}
+
+.review-card.resolved {
+  border-color: rgba(76, 175, 80, 0.3);
+  opacity: 0.5;
+}
+
+.review-card.resolved.flagged {
+  border-color: rgba(255, 171, 0, 0.3);
+}
+
+.review-key-hint {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-left: auto;
+  letter-spacing: 0.03em;
+}
+
+/* ---- Approval Stamp ---- */
+
+.stamp-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 32px 0;
+  opacity: 0;
+}
+
+.stamp-btn {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 3px solid var(--terminal-green);
+  background: transparent;
+  color: var(--terminal-green);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stamp-btn:hover {
+  box-shadow: 0 0 30px rgba(76, 175, 80, 0.3), inset 0 0 30px rgba(76, 175, 80, 0.05);
+}
+
+.stamp-btn.stamped {
+  transform: scale(1);
+  box-shadow: 0 0 40px rgba(76, 175, 80, 0.4);
+  cursor: default;
+  border-width: 4px;
+}
+
+.stamp-hint {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 16px;
+  letter-spacing: 0.03em;
 }
 
 /* ---- Presentation Mode (16:9 optimization) ---- */
