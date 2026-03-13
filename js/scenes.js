@@ -678,15 +678,30 @@ export const scenes = {
     chapter: 2,
     chapterTitle: 'The Build',
     counters: { days: 95, cost: 250000, meetings: 18, people: 6 },
-    lines: [
-      { text: 'The data engineer finishes the pipeline.', pause: 800 },
-      { text: 'It works on the test dataset. Production data is 40x larger.', pause: 800 },
-      { text: 'Performance tuning: 3 more weeks.', pause: 1000 },
-      { text: 'Someone built a workaround in a notebook.', pause: 800 },
-      { text: 'It works. Nobody knows how. Everyone depends on it.', pause: 1200 },
-      { text: 'An SI sends a revised SOW. +$140K. +8 weeks.', pause: 800 },
-      { text: 'You absorb it. What choice do you have?', pause: 1000 },
-    ],
+    lines: (gameState) => {
+      const base = [
+        { text: 'The data engineer finishes the pipeline.', pause: 800 },
+        { text: 'It works on the test dataset. Production data is 40x larger.', pause: 800 },
+      ];
+
+      // Consequence echo: reference the scoping choice
+      const scopeChoice = gameState.choices?.trad_scoping_intro;
+      if (scopeChoice === 'fast_track') {
+        base.push({ text: 'The three stakeholder addendums from Week 1? Two of them just became P0 bugs.', class: 'echo warning', pause: 1200 });
+      } else if (scopeChoice === 'thorough') {
+        base.push({ text: 'The 58 Slack threads from discovery? Someone archived the channel. Three decisions are now untraceable.', class: 'echo warning', pause: 1200 });
+      }
+
+      base.push(
+        { text: 'Performance tuning: 3 more weeks.', pause: 1000 },
+        { text: 'Someone built a workaround in a notebook.', pause: 800 },
+        { text: 'It works. Nobody knows how. Everyone depends on it.', pause: 1200 },
+        { text: 'An SI sends a revised SOW. +$140K. +8 weeks.', pause: 800 },
+        { text: 'You absorb it. What choice do you have?', pause: 1000 },
+      );
+
+      return base;
+    },
     next: 'trad_quality',
     pause: 1500,
   },
@@ -1203,12 +1218,26 @@ export const scenes = {
     chapter: 2,
     chapterTitle: 'The Build',
     counters: { hours: 8, cost: 31, meetings: 0, people: 1, tokenCost: 31 },
-    lines: [
-      { text: 'AI Gateway cost so far: $31.', pause: 800, charsPerSec: 35 },
-      { text: 'Lines of code generated: 4,200.', pause: 800, charsPerSec: 35 },
-      { text: 'Lines reviewed by you: 4,200.', pause: 800, charsPerSec: 35 },
-      { text: 'Test coverage: 94%.', pause: 1200, charsPerSec: 35 },
-    ],
+    lines: (gameState) => {
+      const base = [];
+
+      // Consequence echo: reference the tech stack choice
+      const stackChoice = gameState.choices?.aug_scoping_choice;
+      if (stackChoice === 'agent_pick') {
+        base.push({ text: 'Agent chose FastAPI because your existing data lake connectors are Python-native \u2014 saved 2 days of SDK integration.', class: 'echo agent', pause: 1200, charsPerSec: 35 });
+      } else if (stackChoice === 'specify') {
+        base.push({ text: 'Your FastAPI choice aligned with the SDK ecosystem. Zero compatibility friction.', class: 'echo agent', pause: 1200, charsPerSec: 35 });
+      }
+
+      base.push(
+        { text: 'AI Gateway cost so far: $31.', pause: 800, charsPerSec: 35 },
+        { text: 'Lines of code generated: 4,200.', pause: 800, charsPerSec: 35 },
+        { text: 'Lines reviewed by you: 4,200.', pause: 800, charsPerSec: 35 },
+        { text: 'Test coverage: 94%.', pause: 1200, charsPerSec: 35 },
+      );
+
+      return base;
+    },
     next: 'aug_quality_intro',
     pause: 1500,
   },
@@ -1961,7 +1990,7 @@ export const scenes = {
     chapterTitle: 'The Truth',
     lines: null,
     choices: null,
-    next: 'epilogue_intro',
+    next: 'reveal_annotations',
     pause: 4000,
 
     async onEnter(engine) {

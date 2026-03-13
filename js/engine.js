@@ -151,11 +151,14 @@ class GameEngine {
       await scene.onEnter(this);
     }
 
-    // Type lines if present
-    if (scene.lines && scene.lines.length > 0) {
+    // Type lines if present (supports static arrays or functions returning arrays)
+    const sceneLines = typeof scene.lines === 'function'
+      ? scene.lines(this.gameState)
+      : scene.lines;
+    if (sceneLines && sceneLines.length > 0) {
       this._typingActive = true;
       this._skipTyping = false;
-      await typeLines(this.sceneEl, scene.lines, 40, 800, () => this._skipTyping);
+      await typeLines(this.sceneEl, sceneLines, 40, 800, () => this._skipTyping);
       this._typingActive = false;
       this._skipTyping = false;
     }
