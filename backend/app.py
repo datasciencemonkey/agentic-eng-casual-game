@@ -132,6 +132,7 @@ async def get_stats():
 # Serve CSS, JS, and other static assets
 app.mount("/css", StaticFiles(directory=str(_PROJECT_ROOT / "css")), name="css")
 app.mount("/js", StaticFiles(directory=str(_PROJECT_ROOT / "js")), name="js")
+app.mount("/audio", StaticFiles(directory=str(_PROJECT_ROOT / "audio")), name="audio")
 app.mount("/data", StaticFiles(directory=str(_PROJECT_ROOT / "data")), name="data")
 
 
