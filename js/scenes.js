@@ -2,7 +2,7 @@
    scenes.js — Scene definitions for "Is Dev a Simulation?"
    ============================================================ */
 
-import { typeLines, doorReveal, screenShift, staggerReveal, fadeIn } from './animations.js';
+import { typeLines, doorReveal, screenShift, staggerReveal, fadeIn, counterTick } from './animations.js';
 
 export const scenes = {
 
@@ -1043,6 +1043,295 @@ export const scenes = {
     ],
     next: 'act1_doors_return',
     pause: 2000,
+  },
+
+  /* =============================================================
+     ACT 3 — THE REVEAL
+     ============================================================= */
+
+  /* -------------------------------------------------------
+     Scene: Scorecard — side-by-side comparison
+     ------------------------------------------------------- */
+  reveal_scorecard: {
+    id: 'reveal_scorecard',
+    chapter: 3,
+    chapterTitle: 'The Truth',
+    lines: null,
+    choices: null,
+    next: 'reveal_hidden',
+
+    async onEnter(engine) {
+      // Widen scene container for scorecard
+      engine.sceneEl.style.maxWidth = '960px';
+      engine.sceneEl.style.alignItems = 'center';
+
+      // Clear HUD counters — this is a clean reveal
+      engine.countersEl.innerHTML = '';
+
+      // -- Build scorecard DOM --
+      const scorecard = document.createElement('div');
+      scorecard.className = 'scorecard';
+
+      // Header row
+      const header = document.createElement('div');
+      header.className = 'scorecard-header';
+      header.innerHTML =
+        '<span></span>' +
+        '<span>Human Capital Only</span>' +
+        '<span>Human + Agentic Capital</span>';
+      scorecard.appendChild(header);
+
+      // Row data: [label, tradValue, augValue, isTotal, tradNumeric, augNumeric, tradPrefix, augPrefix]
+      const rows = [
+        { label: 'Requirements',      trad: '23 days',     aug: '2 days',       tradNum: 23,     augNum: 2,     tradPre: '', augPre: '', tradSuf: ' days', augSuf: ' days' },
+        { label: 'Architecture',      trad: '18 days',     aug: '0',            tradNum: 18,     augNum: 0,     tradPre: '', augPre: '', tradSuf: ' days', augSuf: '' },
+        { label: 'Development',       trad: '42 days',     aug: '8 hours',      tradNum: 42,     augNum: 8,     tradPre: '', augPre: '', tradSuf: ' days', augSuf: ' hours' },
+        { label: 'Testing',           trad: '31 days',     aug: '2 hours',      tradNum: 31,     augNum: 2,     tradPre: '', augPre: '', tradSuf: ' days', augSuf: ' hours' },
+        { label: 'Deployment Prep',   trad: '15 days',     aug: '1 hour',       tradNum: 15,     augNum: 1,     tradPre: '', augPre: '', tradSuf: ' days', augSuf: ' hour' },
+        { label: 'UAT & Compliance',  trad: '18 days',     aug: '1 day',        tradNum: 18,     augNum: 1,     tradPre: '', augPre: '', tradSuf: ' days', augSuf: ' day' },
+      ];
+
+      const totalRows = [
+        { label: 'TOTAL TIME',     trad: '147 days',   aug: '3.5 days',     tradNum: 147,     augNum: 3.5,    tradPre: '', augPre: '', tradSuf: ' days', augSuf: ' days' },
+        { label: 'TOTAL COST',     trad: '$380,000',   aug: '$2,507',       tradNum: 380000,  augNum: 2507,   tradPre: '$', augPre: '$', tradSuf: '', augSuf: '' },
+        { label: 'PEOPLE',         trad: '6',          aug: '1 + agent',    tradNum: 6,       augNum: null,   tradPre: '', augPre: '', tradSuf: '', augSuf: '' },
+        { label: 'MEETINGS',       trad: '23',         aug: '0',            tradNum: 23,      augNum: 0,      tradPre: '', augPre: '', tradSuf: '', augSuf: '' },
+      ];
+
+      const textRows = [
+        { label: 'AUDIT TRAIL',     trad: 'Partial',                              aug: 'Complete' },
+        { label: 'TEST COVERAGE',   trad: '61%',                                  aug: '94%' },
+        { label: 'CEO CONFIDENCE',  trad: '"Why did this\ntake 5 months?"',        aug: '"Show me the\nMLflow traces."' },
+      ];
+
+      // Create metric rows
+      const allRowEls = [];
+
+      for (const r of rows) {
+        const row = document.createElement('div');
+        row.className = 'scorecard-row';
+        row.innerHTML =
+          `<span class="label">${r.label}</span>` +
+          `<span class="trad-val" data-num="${r.tradNum}" data-pre="${r.tradPre}" data-suf="${r.tradSuf}">0</span>` +
+          `<span class="aug-val" data-num="${r.augNum}" data-pre="${r.augPre}" data-suf="${r.augSuf}">0</span>`;
+        scorecard.appendChild(row);
+        allRowEls.push({ el: row, data: r, type: 'numeric' });
+      }
+
+      // Separator
+      const sep = document.createElement('div');
+      sep.className = 'scorecard-separator';
+      scorecard.appendChild(sep);
+
+      // Total rows
+      for (const r of totalRows) {
+        const row = document.createElement('div');
+        row.className = 'scorecard-row total';
+        row.innerHTML =
+          `<span class="label">${r.label}</span>` +
+          `<span class="trad-val" data-num="${r.tradNum}" data-pre="${r.tradPre}" data-suf="${r.tradSuf}">0</span>` +
+          `<span class="aug-val" data-num="${r.augNum !== null ? r.augNum : ''}" data-pre="${r.augPre}" data-suf="${r.augSuf}" data-text="${r.aug}">0</span>`;
+        scorecard.appendChild(row);
+        allRowEls.push({ el: row, data: r, type: 'total' });
+      }
+
+      // Text rows (fade in only)
+      for (const r of textRows) {
+        const row = document.createElement('div');
+        row.className = 'scorecard-row total';
+        const tradText = r.trad.replace(/\n/g, '<br>');
+        const augText = r.aug.replace(/\n/g, '<br>');
+        row.innerHTML =
+          `<span class="label">${r.label}</span>` +
+          `<span class="trad-val">${tradText}</span>` +
+          `<span class="aug-val">${augText}</span>`;
+        scorecard.appendChild(row);
+        allRowEls.push({ el: row, data: r, type: 'text' });
+      }
+
+      engine.sceneEl.appendChild(scorecard);
+
+      // -- Animate rows one by one --
+      const STAGGER = 300;
+
+      for (let i = 0; i < allRowEls.length; i++) {
+        const { el, data, type } = allRowEls[i];
+
+        // Show separator before totals
+        if (i === rows.length) {
+          await new Promise((resolve) => {
+            gsap.to(sep, { opacity: 1, duration: 0.3, onComplete: resolve });
+          });
+        }
+
+        // Fade + slide the row in
+        await new Promise((resolve) => {
+          gsap.fromTo(el,
+            { opacity: 0, y: 15 },
+            { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', onComplete: resolve }
+          );
+        });
+
+        // Animate numeric values with counterTick
+        if (type === 'numeric' || type === 'total') {
+          const tradEl = el.querySelector('.trad-val');
+          const augEl = el.querySelector('.aug-val');
+          const tradNum = parseFloat(tradEl.dataset.num);
+          const augNum = augEl.dataset.num !== '' ? parseFloat(augEl.dataset.num) : null;
+          const tradPre = tradEl.dataset.pre;
+          const augPre = augEl.dataset.pre;
+          const tradSuf = tradEl.dataset.suf;
+          const augSuf = augEl.dataset.suf;
+
+          // For text-based augmented values (e.g., "1 + agent"), just set text
+          const augText = augEl.dataset.text;
+
+          const tickPromises = [];
+
+          // Trad counter
+          if (!isNaN(tradNum)) {
+            tickPromises.push(
+              counterTick(tradEl, 0, tradNum, 0.8, tradPre).then(() => {
+                tradEl.textContent = tradPre + tradNum.toLocaleString() + tradSuf;
+              })
+            );
+          }
+
+          // Aug counter
+          if (augNum !== null && !isNaN(augNum)) {
+            tickPromises.push(
+              counterTick(augEl, 0, augNum, 0.8, augPre).then(() => {
+                augEl.textContent = augPre + (augNum % 1 !== 0 ? augNum : augNum.toLocaleString()) + augSuf;
+              })
+            );
+          } else if (augText) {
+            augEl.textContent = augText;
+          }
+
+          await Promise.all(tickPromises);
+        }
+
+        // Stagger between rows
+        if (i < allRowEls.length - 1) {
+          await engine.wait(STAGGER);
+        }
+      }
+
+      // -- 5 seconds of silence — let the numbers sit --
+      await engine.wait(5000);
+
+      // Reset scene max-width for next scenes
+      engine.sceneEl.style.maxWidth = '';
+      engine.sceneEl.style.alignItems = '';
+    },
+  },
+
+  /* -------------------------------------------------------
+     Scene: Hidden Scorecard — throughput comparison
+     ------------------------------------------------------- */
+  reveal_hidden: {
+    id: 'reveal_hidden',
+    chapter: 3,
+    chapterTitle: 'The Truth',
+    lines: null,
+    choices: null,
+    next: 'reveal_message',
+
+    async onEnter(engine) {
+      engine.sceneEl.style.maxWidth = '960px';
+      engine.sceneEl.style.alignItems = 'center';
+
+      // Type the hook line
+      const hookBlock = document.createElement('div');
+      hookBlock.className = 'terminal-block';
+      engine.sceneEl.appendChild(hookBlock);
+
+      await typeLines(hookBlock, [
+        { text: "But here's what the scorecard doesn't show:", pause: 2000, charsPerSec: 30 },
+      ], 30, 2000);
+
+      // Build throughput comparison
+      const hidden = document.createElement('div');
+      hidden.className = 'hidden-scorecard';
+
+      const throughputRows = [
+        {
+          label: 'Projects shipped this quarter',
+          trad: '1 (in 5 months)',
+          aug: '1 (in 3.5 days)',
+        },
+        {
+          label: 'The other 5 people?',
+          trad: '...',
+          aug: 'Running their own agent-assisted builds.',
+        },
+        {
+          label: 'Org throughput this quarter',
+          trad: '1 project/team',
+          aug: '6+ projects/team',
+        },
+        {
+          label: 'Backlog cleared?',
+          trad: 'No.',
+          aug: 'Shrinking fast.',
+        },
+      ];
+
+      const rowEls = [];
+      for (const r of throughputRows) {
+        const row = document.createElement('div');
+        row.className = 'scorecard-row';
+        row.innerHTML =
+          `<span class="label">${r.label}</span>` +
+          `<span class="trad-val">${r.trad}</span>` +
+          `<span class="aug-val">${r.aug}</span>`;
+        hidden.appendChild(row);
+        rowEls.push(row);
+      }
+
+      engine.sceneEl.appendChild(hidden);
+
+      // Stagger reveal rows
+      await staggerReveal(rowEls, 0.4);
+
+      // Pause 3 seconds
+      await engine.wait(3000);
+
+      engine.sceneEl.style.maxWidth = '';
+      engine.sceneEl.style.alignItems = '';
+    },
+  },
+
+  /* -------------------------------------------------------
+     Scene: Reveal Message — the tagline gut punch
+     ------------------------------------------------------- */
+  reveal_message: {
+    id: 'reveal_message',
+    chapter: 3,
+    chapterTitle: 'The Truth',
+    lines: null,
+    choices: null,
+    next: 'epilogue_intro',
+    pause: 4000,
+
+    async onEnter(engine) {
+      const msg = document.createElement('div');
+      msg.className = 'reveal-message';
+      msg.textContent = 'Nobody loses their job. The backlog loses its grip.';
+      engine.sceneEl.appendChild(msg);
+
+      // Dramatic scale + fade entrance
+      gsap.set(msg, { opacity: 0, scale: 0.9 });
+      await new Promise((resolve) => {
+        gsap.to(msg, {
+          opacity: 1,
+          scale: 1,
+          duration: 1.5,
+          ease: 'power3.out',
+          onComplete: resolve,
+        });
+      });
+    },
   },
 
 };

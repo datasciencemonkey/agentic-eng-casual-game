@@ -429,3 +429,196 @@ html, body {
   text-align: right;
   font-family: 'JetBrains Mono', monospace;
 }
+
+/* ---- CTA Screen ---- */
+
+.cta-container {
+  max-width: 700px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.cta-header {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  margin-bottom: 32px;
+  letter-spacing: 0.05em;
+}
+
+.cta-item {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  opacity: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cta-item:hover {
+  transform: translateX(8px);
+}
+
+.cta-item:hover .cta-command {
+  color: var(--accent);
+}
+
+.cta-command {
+  font-weight: 600;
+  color: var(--terminal-green);
+  white-space: nowrap;
+  min-width: 180px;
+  transition: color 0.3s ease;
+}
+
+.cta-command::before {
+  content: '$ ';
+  color: var(--text-dim);
+}
+
+.cta-description {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.cta-arrow {
+  color: var(--text-dim);
+  margin: 0 8px;
+}
+
+.cta-footer {
+  margin-top: 48px;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  text-align: center;
+  letter-spacing: 0.03em;
+  line-height: 1.6;
+  opacity: 0;
+}
+
+.replay-prompt {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(0, 229, 255, 0.1);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  text-align: center;
+  opacity: 0;
+}
+
+.replay-link {
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.replay-link:hover {
+  color: #fff;
+}
+
+/* Epilogue close text */
+.epilogue-close-text {
+  font-size: 1.4rem;
+  text-align: center;
+  line-height: 1.8;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* ---- Scorecard ---- */
+
+.scorecard {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.scorecard-header {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+  margin-bottom: 8px;
+}
+
+.scorecard-header span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.scorecard-header span:nth-child(2) {
+  color: var(--text-dim);
+}
+
+.scorecard-header span:nth-child(3) {
+  color: var(--accent);
+}
+
+.scorecard-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 16px;
+  padding: 8px 0;
+  opacity: 0;
+  font-size: 0.95rem;
+}
+
+.scorecard-row .label {
+  color: var(--text-dim);
+}
+
+.scorecard-row .trad-val {
+  color: var(--text);
+}
+
+.scorecard-row .aug-val {
+  color: var(--accent);
+}
+
+.scorecard-separator {
+  border-top: 1px solid rgba(0, 229, 255, 0.15);
+  margin: 12px 0;
+  opacity: 0;
+}
+
+.scorecard-row.total {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.scorecard-row.total .trad-val {
+  color: var(--warning);
+}
+
+.scorecard-row.total .aug-val {
+  color: var(--terminal-green);
+}
+
+/* Hidden scorecard (throughput) */
+.hidden-scorecard {
+  width: 100%;
+  max-width: 800px;
+  margin: 24px auto 0;
+}
+
+.hidden-scorecard .scorecard-row .aug-val {
+  color: var(--terminal-green);
+}
+
+/* Reveal message */
+.reveal-message {
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  color: var(--text);
+  max-width: 700px;
+  margin: 0 auto;
+}
