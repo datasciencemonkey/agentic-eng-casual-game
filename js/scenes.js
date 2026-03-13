@@ -2,7 +2,7 @@
    scenes.js — Scene definitions for "Is Dev a Simulation?"
    ============================================================ */
 
-import { typeLines, typewriter, doorReveal, screenShift, staggerReveal, fadeIn, counterTick } from './animations.js';
+import { typeLines, typewriter, doorReveal, screenShift, staggerReveal, fadeIn, fadeOut, counterTick } from './animations.js';
 
 /* -------------------------------------------------------
    Helper: build and display a single code-review card,
@@ -347,24 +347,215 @@ export const scenes = {
     chapter: 2,
     chapterTitle: 'The Build',
     counters: { days: 0, cost: 0, meetings: 0, people: 6 },
-    lines: [
-      { text: 'You assemble the team.', pause: 800 },
-      { text: '1 PM. 2 backend devs. 1 frontend dev. 1 data engineer. 1 QA.', pause: 800 },
-      { text: 'Six calendars. One shared goal. Zero shared context.', pause: 1200 },
-      { text: 'First available slot for a kickoff? Next Thursday.', pause: 1000 },
-    ],
-    choices: [
-      {
-        id: 'fast_track',
-        label: 'Fast-track: Compress discovery into one all-day session',
-        next: 'trad_scoping_fasttrack',
-      },
-      {
-        id: 'thorough',
-        label: 'Thorough: Three rounds of stakeholder interviews over two weeks',
-        next: 'trad_scoping_thorough',
-      },
-    ],
+    lines: null,
+    choices: null,
+
+    async onEnter(engine) {
+      // --- 1. Type the intro lines ---
+      const introLines = [
+        { text: 'You assemble the team.', pause: 800 },
+        { text: '1 PM. 2 backend devs. 1 frontend dev. 1 data engineer. 1 QA.', pause: 800 },
+        { text: 'Six calendars. One shared goal. Zero shared context.', pause: 1200 },
+        { text: 'First available slot for a kickoff? Next Thursday.', pause: 1000 },
+      ];
+
+      engine._typingActive = true;
+      engine._skipTyping = false;
+      await typeLines(engine.sceneEl, introLines, 40, 800, () => engine._skipTyping);
+      engine._typingActive = false;
+      engine._skipTyping = false;
+
+      // --- 2. Build the calendar grid ---
+      const schedule = {
+        people: ['PM', 'BE-1', 'BE-2', 'FE', 'DE', 'QA'],
+        days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+        // true = occupied, false = free
+        grid: [
+          [true,  true,  true,  false, true ],
+          [true,  false, true,  false, true ],
+          [false, true,  true,  false, true ],
+          [true,  true,  false, false, true ],
+          [true,  true,  true,  false, false],
+          [true,  false, true,  false, true ],
+        ],
+        labels: [
+          ['Sprint Plan', '1:1s',     'Sprint',  '',  'Retro'],
+          ['Code Rev',    '',         'Deploy',  '',  'Sprint'],
+          ['',            'Design',   'Sprint',  '',  'Code Rev'],
+          ['Standup',     'Sprint',   '',        '',  'Design'],
+          ['Pipeline',    'Pipeline', 'Sprint',  '',  ''],
+          ['Testing',     '',         'Testing', '',  'Sprint'],
+        ],
+      };
+
+      const gridEl = document.createElement('div');
+      gridEl.className = 'calendar-grid';
+      gridEl.style.opacity = '0';
+
+      // Top-left corner (empty)
+      const corner = document.createElement('div');
+      corner.className = 'cal-corner';
+      gridEl.appendChild(corner);
+
+      // Column headers (day names) — clickable
+      const headerEls = [];
+      schedule.days.forEach((day) => {
+        const hdr = document.createElement('div');
+        hdr.className = 'cal-header';
+        hdr.textContent = day;
+        hdr.dataset.day = day;
+        gridEl.appendChild(hdr);
+        headerEls.push(hdr);
+      });
+
+      // Build rows: label + 5 cells per person
+      const cellsByCol = [[], [], [], [], []]; // indexed by day column
+      schedule.people.forEach((person, pIdx) => {
+        // Row label
+        const label = document.createElement('div');
+        label.className = 'cal-label';
+        label.textContent = person;
+        gridEl.appendChild(label);
+
+        // Cells
+        schedule.days.forEach((day, dIdx) => {
+          const cell = document.createElement('div');
+          const occupied = schedule.grid[pIdx][dIdx];
+          cell.className = 'cal-cell ' + (occupied ? 'cal-occupied' : 'cal-free');
+          cell.textContent = occupied ? schedule.labels[pIdx][dIdx] : 'FREE';
+          cell.dataset.day = day;
+          cell.dataset.occupied = occupied ? '1' : '0';
+          gridEl.appendChild(cell);
+          cellsByCol[dIdx].push(cell);
+        });
+      });
+
+      engine.sceneEl.appendChild(gridEl);
+
+      // Attempts counter
+      const attemptsEl = document.createElement('div');
+      attemptsEl.className = 'cal-attempts';
+      attemptsEl.textContent = '';
+      engine.sceneEl.appendChild(attemptsEl);
+
+      // Fade the grid in
+      await fadeIn(gridEl);
+
+      // --- 3. Wait for the player to find Thursday ---
+      let attempts = 0;
+
+      await new Promise((resolve) => {
+        headerEls.forEach((hdr, dIdx) => {
+          hdr.addEventListener('click', () => {
+            const day = hdr.dataset.day;
+            const colCells = cellsByCol[dIdx];
+
+            if (day === 'Thu') {
+              // --- Success ---
+              colCells.forEach((c) => {
+                c.classList.add('selected');
+                c.classList.remove('hint-pulse');
+              });
+              hdr.style.color = 'var(--terminal-green)';
+              hdr.style.fontWeight = '700';
+
+              engine.gameState.calendarAttempts = attempts;
+              engine.trackEvent('calendar_attempts', { attempts });
+
+              // Type success message
+              const msgEl = document.createElement('div');
+              msgEl.className = 'terminal-line';
+              engine.sceneEl.appendChild(msgEl);
+              gsap.set(msgEl, { opacity: 1 });
+              typewriter(msgEl, 'Thursday it is. Only slot that works.', 40).then(() => {
+                engine.wait(800).then(resolve);
+              });
+            } else {
+              // --- Fail: flash occupied cells ---
+              attempts++;
+              attemptsEl.textContent = 'Scheduling attempts: ' + attempts;
+
+              colCells.forEach((c) => {
+                if (c.dataset.occupied === '1') {
+                  c.classList.remove('flash-red');
+                  // Force reflow to restart animation
+                  void c.offsetWidth;
+                  c.classList.add('flash-red');
+                  c.addEventListener('animationend', () => {
+                    c.classList.remove('flash-red');
+                  }, { once: true });
+                }
+              });
+
+              // After 4 failed attempts, hint at Thursday
+              if (attempts >= 4) {
+                cellsByCol[3].forEach((c) => {
+                  if (c.dataset.occupied === '0') {
+                    c.classList.add('hint-pulse');
+                  }
+                });
+              }
+            }
+          });
+        });
+      });
+
+      // --- 4. Fade out the grid, present choice buttons ---
+      await fadeOut(gridEl, 0.5);
+      gridEl.remove();
+      attemptsEl.remove();
+
+      // Build choice buttons manually (like the door scene)
+      const choices = [
+        {
+          id: 'fast_track',
+          label: 'Fast-track: Compress discovery into one all-day session',
+          next: 'trad_scoping_fasttrack',
+        },
+        {
+          id: 'thorough',
+          label: 'Thorough: Three rounds of stakeholder interviews over two weeks',
+          next: 'trad_scoping_thorough',
+        },
+      ];
+
+      engine.choicesEl.innerHTML = '';
+
+      const choicePromise = new Promise((resolve) => {
+        engine._activeChoices = { choices, resolve: (choice) => {
+          engine._activeChoices = null;
+          resolve(choice);
+        }};
+
+        choices.forEach((choice, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.textContent = choice.label;
+
+          const hint = document.createElement('span');
+          hint.className = 'key-hint';
+          hint.textContent = ` [${idx + 1}]`;
+          btn.appendChild(hint);
+
+          btn.addEventListener('click', () => {
+            engine.choicesEl.querySelectorAll('.choice-btn').forEach(b => {
+              b.disabled = true;
+            });
+            engine._activeChoices = null;
+            resolve(choice);
+          });
+
+          engine.choicesEl.appendChild(btn);
+        });
+
+        fadeIn(engine.choicesEl);
+      });
+
+      const chosen = await choicePromise;
+      engine.gameState.choices['trad_scoping_intro'] = chosen.id;
+      engine.trackEvent('choice_made', { scene: 'trad_scoping_intro', choice: chosen.id });
+      await engine.loadScene(chosen.next);
+    },
   },
 
   /* -------------------------------------------------------
@@ -508,20 +699,131 @@ export const scenes = {
     chapter: 2,
     chapterTitle: 'The Build',
     counters: { days: 130, cost: 340000, meetings: 21, people: 6 },
-    lines: [
-      { text: 'Code review begins.', pause: 800 },
-      { text: 'Reviewer 1 is on PTO. Reviewer 2 has 47 open PRs.', pause: 800 },
-      { text: 'Review takes 3 weeks.', pause: 1000 },
-      { text: 'QA finds 22 bugs.', pause: 800 },
-      { text: '8 are critical. 6 are "cosmetic." 8 are "works as designed"', pause: 800 },
-      { text: 'but nobody designed it that way.', pause: 1200 },
-      { text: 'UAT with business users.', pause: 800 },
-      { text: '"This isn\'t what we asked for."', pause: 800 },
-      { text: '"Actually, it is. But what you asked for isn\'t what you needed."', pause: 1000 },
-      { text: 'Back to Stage 2. Two more sprints.', pause: 800 },
-    ],
-    next: 'trad_delivery',
-    pause: 2000,
+    lines: null,
+    choices: null,
+    next: null,
+
+    async onEnter(engine) {
+      // --- Intro typing ---
+      const introLines = [
+        { text: 'Code review begins. Reviewer 1 is on PTO. Reviewer 2 has 47 open PRs.', pause: 1000 },
+        { text: 'Review takes 3 weeks.', pause: 1000 },
+        { text: 'QA finds 22 bugs. Here are 6 that need your call:', pause: 1200 },
+      ];
+      await typeLines(engine.sceneEl, introLines, 40, 800, () => engine._skipTyping);
+
+      // --- Bug data ---
+      const bugs = [
+        { severity: 'critical', desc: 'Auth tokens don\u2019t expire after logout', fixCost: 4 },
+        { severity: 'critical', desc: 'Dashboard shows wrong customer for cached sessions', fixCost: 3 },
+        { severity: 'cosmetic', desc: 'Header font doesn\u2019t match brand guidelines', fixCost: 1 },
+        { severity: 'unclear',  desc: '\u201CTotal revenue\u201D includes canceled orders', fixCost: 2 },
+        { severity: 'cosmetic', desc: 'Tooltip overlaps on mobile viewport', fixCost: 1 },
+        { severity: 'critical', desc: 'PII visible in server error logs', fixCost: 3 },
+      ];
+
+      let fixed = 0;
+      let shipped = 0;
+      let daysAdded = 0;
+      let resolved = 0;
+
+      // --- Counters ---
+      const countersDiv = document.createElement('div');
+      countersDiv.className = 'bug-counters';
+      countersDiv.innerHTML =
+        '<span class="bug-counter-days">Days added: <strong id="bug-days">0</strong></span>' +
+        '<span class="bug-counter-risk">Risk flags: <strong id="bug-risk">0</strong></span>';
+      engine.sceneEl.appendChild(countersDiv);
+
+      // --- Inbox container ---
+      const inbox = document.createElement('div');
+      inbox.className = 'bug-inbox';
+      engine.sceneEl.appendChild(inbox);
+
+      // Build rows
+      bugs.forEach((bug, i) => {
+        const row = document.createElement('div');
+        row.className = 'bug-row';
+        row.dataset.index = i;
+
+        row.innerHTML =
+          `<span class="bug-severity ${bug.severity}">${bug.severity}</span>` +
+          `<span class="bug-desc">${bug.desc}</span>` +
+          `<span class="bug-actions">` +
+            `<button class="bug-btn fix" data-action="fix" data-index="${i}">Fix (+${bug.fixCost}d)</button>` +
+            `<button class="bug-btn ship" data-action="ship" data-index="${i}">Ship It</button>` +
+          `</span>`;
+
+        inbox.appendChild(row);
+      });
+
+      // Stagger-reveal rows
+      const rows = inbox.querySelectorAll('.bug-row');
+      gsap.set(rows, { opacity: 0, y: 12 });
+      await staggerReveal(rows, 0.1);
+
+      // --- Delegated click handler ---
+      const allResolved = new Promise((resolveAll) => {
+        inbox.addEventListener('click', (e) => {
+          const btn = e.target.closest('.bug-btn');
+          if (!btn || btn.disabled) return;
+
+          const idx = Number(btn.dataset.index);
+          const action = btn.dataset.action;
+          const row = inbox.querySelector(`.bug-row[data-index="${idx}"]`);
+
+          // Disable both buttons in this row
+          row.querySelectorAll('.bug-btn').forEach(b => { b.disabled = true; });
+
+          // Mark row resolved
+          row.classList.add('resolved');
+
+          // Update counters
+          if (action === 'fix') {
+            fixed++;
+            daysAdded += bugs[idx].fixCost;
+            const daysEl = document.getElementById('bug-days');
+            counterTick(daysEl, daysAdded - bugs[idx].fixCost, daysAdded, 0.6);
+          } else {
+            shipped++;
+            const riskEl = document.getElementById('bug-risk');
+            counterTick(riskEl, shipped - 1, shipped, 0.6);
+          }
+
+          resolved++;
+          if (resolved === bugs.length) {
+            resolveAll();
+          }
+        });
+      });
+
+      // Wait for all 6 bugs to be triaged
+      await allResolved;
+      await engine.wait(800);
+
+      // --- Outcome ---
+      let outcomeText;
+      if (fixed >= 4) {
+        outcomeText = 'Responsible choice. Two more sprints added. The PM estimates 3 more weeks.';
+      } else if (shipped >= 4) {
+        outcomeText = 'Bold call. You ship on time. Legal calls on Day 3 about the auth tokens.';
+      } else {
+        outcomeText = 'Compromise. Some bugs ship, some get fixed. Nobody\u2019s fully happy.';
+      }
+
+      const outLines = [
+        { text: outcomeText, pause: 1500 },
+        { text: 'UAT with business users. \u201CThis isn\u2019t what we asked for.\u201D', pause: 1200 },
+      ];
+      await typeLines(engine.sceneEl, outLines, 40, 800, () => engine._skipTyping);
+
+      // --- Store results ---
+      engine.gameState.bugTriage = { fixed, shipped, daysAdded };
+      engine.trackEvent('bug_triage', { fixed, shipped, daysAdded });
+
+      await engine.wait(1500);
+      engine.loadScene('trad_delivery');
+    },
   },
 
   /* -------------------------------------------------------

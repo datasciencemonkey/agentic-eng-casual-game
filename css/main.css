@@ -805,6 +805,107 @@ html, body {
   letter-spacing: 0.03em;
 }
 
+/* ---- Calendar Tetris ---- */
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: 80px repeat(5, 1fr);
+  gap: 4px;
+  width: 100%;
+  margin: 20px 0;
+  font-size: 0.7rem;
+}
+
+.cal-header {
+  text-align: center;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 8px 4px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+}
+
+.cal-header:hover {
+  background: rgba(0, 229, 255, 0.08);
+}
+
+.cal-label {
+  color: var(--text-dim);
+  padding: 6px 8px;
+  font-size: 0.65rem;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.03em;
+}
+
+.cal-cell {
+  padding: 6px 8px;
+  border-radius: 3px;
+  text-align: center;
+  font-size: 0.6rem;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-occupied {
+  background: rgba(255, 82, 82, 0.12);
+  color: rgba(255, 82, 82, 0.6);
+  border: 1px solid rgba(255, 82, 82, 0.15);
+}
+
+.cal-free {
+  background: rgba(76, 175, 80, 0.08);
+  border: 1px dashed rgba(76, 175, 80, 0.25);
+  color: var(--text-dim);
+}
+
+.cal-cell.flash-red {
+  animation: cal-shake 0.4s ease;
+  background: rgba(255, 82, 82, 0.3);
+  border-color: rgba(255, 82, 82, 0.5);
+}
+
+@keyframes cal-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+.cal-cell.selected {
+  background: rgba(76, 175, 80, 0.25);
+  border: 1px solid var(--terminal-green);
+  color: var(--terminal-green);
+  font-weight: 600;
+}
+
+.cal-cell.hint-pulse {
+  animation: cal-hint 1.5s ease-in-out infinite;
+}
+
+@keyframes cal-hint {
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: 0 0 10px rgba(76, 175, 80, 0.3); }
+}
+
+.cal-attempts {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  margin-top: 8px;
+  letter-spacing: 0.03em;
+}
+
+.cal-corner {
+  /* empty top-left cell */
+}
+
 /* ---- Presentation Mode (16:9 optimization) ---- */
 
 @media (min-width: 1200px) and (min-height: 700px) {
@@ -841,6 +942,31 @@ html, body {
 
   .scorecard-row.total {
     font-size: 1.15rem;
+  }
+
+  .calendar-grid {
+    font-size: 0.85rem;
+    gap: 6px;
+    grid-template-columns: 90px repeat(5, 1fr);
+  }
+
+  .cal-cell {
+    font-size: 0.75rem;
+    min-height: 38px;
+    padding: 8px 10px;
+  }
+
+  .cal-header {
+    font-size: 0.85rem;
+    padding: 10px 6px;
+  }
+
+  .cal-label {
+    font-size: 0.8rem;
+  }
+
+  .cal-attempts {
+    font-size: 0.85rem;
   }
 }
 
@@ -894,6 +1020,28 @@ html, body {
 
   .cta-command {
     min-width: auto;
+  }
+
+  .calendar-grid {
+    grid-template-columns: 50px repeat(5, 1fr);
+    gap: 3px;
+    font-size: 0.6rem;
+  }
+
+  .cal-cell {
+    font-size: 0.5rem;
+    min-height: 26px;
+    padding: 4px 3px;
+  }
+
+  .cal-header {
+    font-size: 0.6rem;
+    padding: 6px 2px;
+  }
+
+  .cal-label {
+    font-size: 0.55rem;
+    padding: 4px 4px;
   }
 }
 
