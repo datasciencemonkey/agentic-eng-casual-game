@@ -1370,10 +1370,9 @@ export const scenes = {
         ], 35, 800);
       } else {
         await typeLines(outcomeBlock, [
-          { text: 'All approved. The agent proceeds.', pause: 1200, charsPerSec: 35 },
-          { text: '(A month later, the business team asks why the', pause: 800, charsPerSec: 30 },
-          { text: ' default view only shows one week of data.)', pause: 1000, charsPerSec: 30 },
-          { text: 'Agent revised. 4 minutes.', class: 'agent', pause: 1200, charsPerSec: 35 },
+          { text: 'All approved. The agent proceeds.', pause: 1000, charsPerSec: 40 },
+          { text: '(A month later, the business team asks why the default shows one week.)', pause: 1000, charsPerSec: 40 },
+          { text: 'Agent revised. 4 minutes.', class: 'agent', pause: 800, charsPerSec: 40 },
         ], 35, 800);
       }
 

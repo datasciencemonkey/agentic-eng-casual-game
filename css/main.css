@@ -164,10 +164,10 @@ html, body {
   z-index: 5;
   max-width: 800px;
   width: 100%;
-  padding: 0 32px;
+  padding: 60px 32px 32px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-start;
   font-family: 'JetBrains Mono', monospace;
   font-size: 1.2rem;
@@ -175,7 +175,7 @@ html, body {
   color: var(--text);
   min-height: 300px;
   overflow-y: auto;
-  max-height: calc(100vh - 120px);
+  max-height: calc(100vh - 80px);
   scrollbar-width: thin;
 }
 
