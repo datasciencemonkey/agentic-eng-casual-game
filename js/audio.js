@@ -94,16 +94,15 @@ export class AudioEngine {
       });
     }
 
-    // Fade in new track
-    if (newPlayer && !this.muted) {
-      newPlayer.currentTime = newPlayer.currentTime || 0; // resume where it was
-      newPlayer.volume = 0;
-      newPlayer.play().catch(() => {}); // ignore autoplay errors
-      this._fadePlayer(newPlayer, 0, MUSIC_VOLUME, CROSSFADE_MS);
-    } else if (newPlayer && this.muted) {
-      // Start playing but at 0 volume (so it's ready when unmuted)
+    // Always start the new player (even if muted — at volume 0)
+    // This ensures activePlayer is set so toggleMute can fade it in
+    if (newPlayer) {
       newPlayer.volume = 0;
       newPlayer.play().catch(() => {});
+
+      if (!this.muted) {
+        this._fadePlayer(newPlayer, 0, MUSIC_VOLUME, CROSSFADE_MS);
+      }
     }
 
     this.activePlayer = newPlayer;
