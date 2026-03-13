@@ -155,7 +155,8 @@ html, body {
   padding: 24px 28px;
   width: 100%;
   margin: 16px 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* ---- Terminal Lines ---- */
