@@ -15,6 +15,7 @@ import {
 } from './animations.js';
 
 import { scenes } from './scenes.js';
+import { Analytics } from './analytics.js';
 
 class GameEngine {
   constructor() {
@@ -33,6 +34,13 @@ class GameEngine {
       startTime: Date.now(),
     };
     this.sceneHistory = [];
+
+    // Analytics
+    this.analytics = new Analytics();
+    const params = new URLSearchParams(window.location.search);
+    this.accountTag = params.get('account');
+    this.industryTag = params.get('industry');
+    this.debugMode = params.get('debug') === 'true';
 
     // Keyboard navigation
     this._activeChoices = null;   // { choices, resolve } when presentChoices is waiting
@@ -85,6 +93,24 @@ class GameEngine {
    * Boot the experience.
    */
   async start() {
+    await this.analytics.startSession(this.accountTag, this.industryTag);
+
+    if (this.debugMode) {
+      this.showDebugPanel();
+    }
+
+    // Flush analytics and send engagement on page unload
+    window.addEventListener('beforeunload', () => {
+      this.analytics.updateEngagement({
+        total_time_seconds: Math.round((Date.now() - this.gameState.startTime) / 1000),
+        paths_completed: this.gameState.pathsCompleted,
+        replay_count: this.gameState.replayCount || 0,
+        reached_reveal: this.gameState.pathsCompleted.length > 0,
+        clicked_cta: this.gameState.clickedCta || null,
+      });
+      this.analytics.destroy();
+    });
+
     await this.loadScene('act1_opening');
   }
 
@@ -111,6 +137,7 @@ class GameEngine {
 
     // Update HUD
     this.updateHUD(scene);
+    this.updateDebugPanel();
 
     // Fade scene container in
     await fadeIn(this.sceneEl);
@@ -247,6 +274,8 @@ class GameEngine {
       data,
       timestamp: Date.now(),
     });
+    this.analytics.trackEvent(type, data);
+    this.updateDebugPanel();
   }
 
   /**
@@ -254,6 +283,49 @@ class GameEngine {
    */
   wait(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  /**
+   * Show a debug panel in the bottom-left corner (activated by ?debug=true).
+   */
+  showDebugPanel() {
+    const panel = document.createElement('div');
+    panel.id = 'debug-panel';
+    panel.style.cssText = [
+      'position: fixed',
+      'bottom: 12px',
+      'left: 12px',
+      'background: rgba(0, 0, 0, 0.75)',
+      'color: #0f0',
+      'font-family: "JetBrains Mono", monospace',
+      'font-size: 11px',
+      'padding: 10px 14px',
+      'border-radius: 6px',
+      'z-index: 9999',
+      'pointer-events: none',
+      'line-height: 1.6',
+      'max-width: 320px',
+      'border: 1px solid rgba(0, 255, 0, 0.2)',
+    ].join('; ');
+    document.body.appendChild(panel);
+    this.debugPanel = panel;
+    this.updateDebugPanel();
+  }
+
+  /**
+   * Update the debug panel contents.
+   */
+  updateDebugPanel() {
+    if (!this.debugPanel) return;
+    const sid = this.analytics.sessionId || 'pending...';
+    const shortId = sid.length > 12 ? sid.slice(0, 8) + '...' : sid;
+    this.debugPanel.innerHTML = [
+      `<b>DEBUG</b>`,
+      `session: ${shortId}`,
+      `scene: ${this.currentSceneId || 'none'}`,
+      `events: ${this.gameState.events.length}`,
+      `queue: ${this.analytics.queue.length}`,
+    ].join('<br>');
   }
 }
 
