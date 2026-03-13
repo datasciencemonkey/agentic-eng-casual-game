@@ -141,6 +141,9 @@ html, body {
   line-height: 1.8;
   color: var(--text);
   min-height: 300px;
+  overflow-y: auto;
+  max-height: calc(100vh - 120px);
+  scrollbar-width: thin;
 }
 
 /* ---- Terminal Block ---- */
@@ -621,4 +624,118 @@ html, body {
   color: var(--text);
   max-width: 700px;
   margin: 0 auto;
+}
+
+/* ---- Keyboard Hint ---- */
+
+.key-hint {
+  font-size: 0.7em;
+  color: var(--text-dim);
+  margin-left: 4px;
+}
+
+/* ---- Presentation Mode (16:9 optimization) ---- */
+
+@media (min-width: 1200px) and (min-height: 700px) {
+  #scene {
+    font-size: 1.35rem;
+  }
+
+  .choice-btn {
+    font-size: 1rem;
+    padding: 16px 40px;
+  }
+
+  .door {
+    padding: 48px 56px;
+    min-width: 320px;
+  }
+
+  .door-title {
+    font-size: 1.25rem;
+  }
+
+  .tagline, .tagline-line {
+    font-size: 1.9rem;
+  }
+
+  .reveal-message {
+    font-size: 2.1rem;
+  }
+
+  .scorecard-row {
+    font-size: 1.05rem;
+    padding: 10px 0;
+  }
+
+  .scorecard-row.total {
+    font-size: 1.15rem;
+  }
+}
+
+/* ---- Small screens ---- */
+
+@media (max-width: 768px) {
+  #scene {
+    font-size: 1rem;
+    padding: 0 16px;
+  }
+
+  .doors-container {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .door {
+    min-width: auto;
+    padding: 24px 32px;
+  }
+
+  #choices {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .choice-btn {
+    font-size: 0.8rem;
+    padding: 10px 24px;
+    width: 100%;
+  }
+
+  .scorecard-header,
+  .scorecard-row {
+    font-size: 0.75rem;
+    gap: 8px;
+  }
+
+  .tagline, .tagline-line {
+    font-size: 1.2rem;
+  }
+
+  .reveal-message {
+    font-size: 1.3rem;
+  }
+
+  .cta-item {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cta-command {
+    min-width: auto;
+  }
+}
+
+/* ---- Fullscreen-friendly ---- */
+
+#app:-webkit-full-screen,
+#app:fullscreen {
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ---- Print: hide everything ---- */
+
+@media print {
+  body { display: none; }
 }

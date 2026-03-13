@@ -33,8 +33,9 @@ export function fadeOut(el, duration = 0.6) {
 /**
  * Typewriter effect — reveals text character by character.
  * Returns a promise that resolves when typing is complete.
+ * @param {Function} [shouldSkip] — optional callback; if it returns true, remaining text is revealed instantly.
  */
-export function typewriter(el, text, charsPerSec = 40) {
+export function typewriter(el, text, charsPerSec = 40, shouldSkip = null) {
   return new Promise((resolve) => {
     el.textContent = '';
     const chars = text.split('');
@@ -42,6 +43,12 @@ export function typewriter(el, text, charsPerSec = 40) {
     let i = 0;
 
     function tick() {
+      // Check skip flag
+      if (shouldSkip && shouldSkip()) {
+        el.textContent = text;
+        resolve();
+        return;
+      }
       if (i < chars.length) {
         el.textContent += chars[i];
         i++;
@@ -62,9 +69,10 @@ export function typewriter(el, text, charsPerSec = 40) {
  * Lines can be strings or objects:
  *   { text: "...", class: "agent" | "warning" | "human", pause: 1500 }
  *
+ * @param {Function} [shouldSkip] — optional callback; if truthy, remaining lines are revealed instantly.
  * Returns a promise when all lines are typed.
  */
-export function typeLines(el, lines, charsPerSec = 40, pauseBetween = 800) {
+export function typeLines(el, lines, charsPerSec = 40, pauseBetween = 800, shouldSkip = null) {
   return new Promise(async (resolve) => {
     for (const line of lines) {
       const text = typeof line === 'string' ? line : line.text;
@@ -79,11 +87,16 @@ export function typeLines(el, lines, charsPerSec = 40, pauseBetween = 800) {
       // Fade the line container in
       gsap.set(lineEl, { opacity: 1 });
 
-      // Type the text
-      await typewriter(lineEl, text, speed);
+      // If skip is requested, reveal instantly
+      if (shouldSkip && shouldSkip()) {
+        lineEl.textContent = text;
+      } else {
+        // Type the text (pass skip callback through)
+        await typewriter(lineEl, text, speed, shouldSkip);
+      }
 
-      // Pause before next line
-      if (pause > 0) {
+      // Pause before next line (skip pause if skipping)
+      if (pause > 0 && !(shouldSkip && shouldSkip())) {
         await new Promise(r => setTimeout(r, pause));
       }
     }

@@ -33,6 +33,52 @@ class GameEngine {
       startTime: Date.now(),
     };
     this.sceneHistory = [];
+
+    // Keyboard navigation
+    this._activeChoices = null;   // { choices, resolve } when presentChoices is waiting
+    this._typingActive = false;   // true while typeLines is running
+    this._skipTyping = false;     // set true to skip current typing animation
+    document.addEventListener('keydown', (e) => this.handleKeyboard(e));
+
+    // Auto-scroll: keep scene scrolled to bottom as content appears
+    const observer = new MutationObserver(() => {
+      this.sceneEl.scrollTop = this.sceneEl.scrollHeight;
+    });
+    observer.observe(this.sceneEl, { childList: true, subtree: true, characterData: true });
+  }
+
+  /**
+   * Handle keyboard shortcuts for navigation.
+   *  Enter/Space — skip typing animation (if active)
+   *  1/2        — select choice by number (if choices visible)
+   */
+  handleKeyboard(e) {
+    const key = e.key;
+
+    // Enter or Space: skip typing if active
+    if (key === 'Enter' || key === ' ') {
+      if (this._typingActive) {
+        e.preventDefault();
+        this._skipTyping = true;
+        return;
+      }
+    }
+
+    // 1 or 2: select choice
+    if (this._activeChoices) {
+      const idx = key === '1' ? 0 : key === '2' ? 1 : -1;
+      if (idx >= 0 && idx < this._activeChoices.choices.length) {
+        e.preventDefault();
+        // Disable all buttons
+        this.choicesEl.querySelectorAll('.choice-btn').forEach(b => {
+          b.disabled = true;
+        });
+        const choice = this._activeChoices.choices[idx];
+        const resolve = this._activeChoices.resolve;
+        this._activeChoices = null;
+        resolve(choice);
+      }
+    }
   }
 
   /**
@@ -76,7 +122,11 @@ class GameEngine {
 
     // Type lines if present
     if (scene.lines && scene.lines.length > 0) {
-      await typeLines(this.sceneEl, scene.lines);
+      this._typingActive = true;
+      this._skipTyping = false;
+      await typeLines(this.sceneEl, scene.lines, 40, 800, () => this._skipTyping);
+      this._typingActive = false;
+      this._skipTyping = false;
     }
 
     // Animate counters if scene specifies them
@@ -110,16 +160,29 @@ class GameEngine {
     return new Promise((resolve) => {
       this.choicesEl.innerHTML = '';
 
-      choices.forEach((choice) => {
+      // Store for keyboard handler
+      this._activeChoices = { choices, resolve: (choice) => {
+        this._activeChoices = null;
+        resolve(choice);
+      }};
+
+      choices.forEach((choice, idx) => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
         btn.textContent = choice.label;
+
+        // Show keyboard hint
+        const hint = document.createElement('span');
+        hint.className = 'key-hint';
+        hint.textContent = ` [${idx + 1}]`;
+        btn.appendChild(hint);
 
         btn.addEventListener('click', () => {
           // Disable all buttons immediately
           this.choicesEl.querySelectorAll('.choice-btn').forEach(b => {
             b.disabled = true;
           });
+          this._activeChoices = null;
           resolve(choice);
         });
 
