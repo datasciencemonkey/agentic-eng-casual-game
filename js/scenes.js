@@ -4,6 +4,116 @@
 
 import { typeLines, typewriter, doorReveal, screenShift, staggerReveal, fadeIn, counterTick } from './animations.js';
 
+/* -------------------------------------------------------
+   Helper: build and display a single code-review card,
+   wait for the player to APPROVE or FLAG, animate resolve,
+   and return the decision string ('approve' | 'flag').
+   ------------------------------------------------------- */
+function _showReviewCard(engine, card) {
+  return new Promise((resolve) => {
+    const el = document.createElement('div');
+    el.className = 'review-card';
+    engine.sceneEl.appendChild(el);
+
+    // Header
+    const header = document.createElement('div');
+    header.className = 'review-card-header';
+    header.textContent = `Review item ${card.index} of 3`;
+    el.appendChild(header);
+
+    // Separator
+    const sep = document.createElement('div');
+    sep.className = 'review-card-separator';
+    el.appendChild(sep);
+
+    // Decision title
+    const decision = document.createElement('div');
+    decision.className = 'review-card-decision';
+    decision.textContent = `Agent's decision: ${card.title}`;
+    el.appendChild(decision);
+
+    // Code block
+    const code = document.createElement('div');
+    code.className = 'review-card-code';
+    code.textContent = card.code;
+    el.appendChild(code);
+
+    // Reasoning
+    const reasoning = document.createElement('div');
+    reasoning.className = 'review-card-reasoning';
+    reasoning.textContent = `Reasoning: "${card.reasoning}"`;
+    el.appendChild(reasoning);
+
+    // Action buttons row
+    const actions = document.createElement('div');
+    actions.className = 'review-card-actions';
+    el.appendChild(actions);
+
+    const approveBtn = document.createElement('button');
+    approveBtn.className = 'review-btn approve';
+    approveBtn.textContent = 'APPROVE';
+    actions.appendChild(approveBtn);
+
+    const flagBtn = document.createElement('button');
+    flagBtn.className = 'review-btn flag';
+    flagBtn.textContent = 'FLAG FOR REVISION';
+    actions.appendChild(flagBtn);
+
+    // Keyboard hint
+    const keyHint = document.createElement('span');
+    keyHint.className = 'review-key-hint';
+    keyHint.textContent = '[A] Approve  [F] Flag';
+    actions.appendChild(keyHint);
+
+    // Fade card in with GSAP
+    gsap.to(el, {
+      opacity: 1,
+      y: 0,
+      duration: 0.5,
+      ease: 'power2.out',
+    });
+
+    // Handle resolution
+    function resolveCard(choice) {
+      approveBtn.disabled = true;
+      flagBtn.disabled = true;
+      approveBtn.removeEventListener('click', onApprove);
+      flagBtn.removeEventListener('click', onFlag);
+      document.removeEventListener('keydown', onKey);
+
+      const isFlagged = choice === 'flag';
+      el.classList.add('resolved');
+      if (isFlagged) el.classList.add('flagged');
+
+      // Result icon
+      const icon = document.createElement('div');
+      icon.style.cssText = `font-size: 0.8rem; margin-top: 8px; font-weight: 600; color: ${isFlagged ? 'var(--warning)' : 'var(--terminal-green)'}; letter-spacing: 0.05em;`;
+      icon.textContent = isFlagged ? 'FLAGGED FOR REVISION' : 'APPROVED';
+      el.appendChild(icon);
+
+      // Animate card to resolved (shrink)
+      gsap.to(el, {
+        opacity: 0.5,
+        duration: 0.4,
+        ease: 'power2.out',
+        onComplete: () => resolve(choice),
+      });
+    }
+
+    function onApprove() { resolveCard('approve'); }
+    function onFlag() { resolveCard('flag'); }
+    function onKey(e) {
+      const k = e.key.toLowerCase();
+      if (k === 'a') { e.preventDefault(); resolveCard('approve'); }
+      if (k === 'f') { e.preventDefault(); resolveCard('flag'); }
+    }
+
+    approveBtn.addEventListener('click', onApprove);
+    flagBtn.addEventListener('click', onFlag);
+    document.addEventListener('keydown', onKey);
+  });
+}
+
 export const scenes = {
 
   /* -------------------------------------------------------
@@ -833,7 +943,7 @@ export const scenes = {
   },
 
   /* -------------------------------------------------------
-     Stage 3: Quality Gate — Code review
+     Stage 3: Quality Gate — Interactive Code Review
      ------------------------------------------------------- */
   aug_quality_review: {
     id: 'aug_quality_review',
@@ -841,73 +951,201 @@ export const scenes = {
     chapterTitle: 'The Build',
     lines: null,
     choices: null,
-    next: 'aug_quality_choice',
-    pause: 1200,
+    next: null,
 
     async onEnter(engine) {
-      const block = document.createElement('div');
-      block.className = 'terminal-block';
-      engine.sceneEl.appendChild(block);
+      // --- Intro text ---
+      const introBlock = document.createElement('div');
+      introBlock.className = 'terminal-block';
+      engine.sceneEl.appendChild(introBlock);
 
-      await typeLines(block, [
-        { text: 'You open the diff. 4,200 lines across 23 files.', pause: 800, charsPerSec: 35 },
-        { text: 'The agent annotates its reasoning for each major decision:', class: 'agent', pause: 1000, charsPerSec: 35 },
-        { text: '  - "Used connection pooling (max 20) to stay within warehouse concurrency limits"', class: 'agent', pause: 800, charsPerSec: 30 },
-        { text: '  - "Added retry logic for transient API failures with exponential backoff"', class: 'agent', pause: 800, charsPerSec: 30 },
-        { text: '  - "Masked PII columns per Unity Catalog tags before rendering in frontend"', class: 'agent', pause: 1200, charsPerSec: 30 },
-      ], 30, 800);
-
-      const block2 = document.createElement('div');
-      block2.className = 'terminal-block';
-      engine.sceneEl.appendChild(block2);
-
-      await typeLines(block2, [
-        { text: 'You flag something:', pause: 1000, charsPerSec: 35 },
-        { text: '"The dashboard defaults to a 7-day view.', class: 'human', pause: 800, charsPerSec: 35 },
-        { text: 'Our business users think in monthly cycles.', class: 'human', pause: 800, charsPerSec: 35 },
-        { text: 'Default to 30 days. Add a quarterly toggle."', class: 'human', pause: 1200, charsPerSec: 35 },
-        { text: '', pause: 500 },
-        { text: 'Agent revises. 4 minutes. Done.', class: 'agent', pause: 1000, charsPerSec: 35 },
+      await typeLines(introBlock, [
+        { text: 'You open the diff. 4,200 lines across 23 files.', pause: 1200, charsPerSec: 35 },
+        { text: 'The agent highlights 3 decisions for your review:', class: 'agent', pause: 800, charsPerSec: 35 },
       ], 35, 800);
+
+      // --- Review card data ---
+      const cards = [
+        {
+          index: 1,
+          title: 'Connection pooling (max 20)',
+          code: "pool = create_pool(\n    max_connections=20,\n    timeout=30\n)",
+          reasoning: 'Stays within warehouse concurrency limits. Prevents connection exhaustion under parallel query load.',
+          correctAction: 'approve',
+        },
+        {
+          index: 2,
+          title: 'PII column masking',
+          code: "if column.has_tag('PII'):\n    view = apply_mask(column, method='hash')\n    log_access(user, column, 'masked')",
+          reasoning: "Unity Catalog PII tags detected on 'email' and 'phone'. Auto-masked before frontend render. Access logged.",
+          correctAction: 'approve',
+        },
+        {
+          index: 3,
+          title: 'Default dashboard view window',
+          code: "const DEFAULT_RANGE = '7d';\nconst dateFilter = getRange(DEFAULT_RANGE);",
+          reasoning: 'Set to 7-day window for fast initial load. Reduces query scan to most recent partition.',
+          correctAction: 'flag',
+        },
+      ];
+
+      const decisions = [];
+
+      // --- Show cards one at a time ---
+      for (const card of cards) {
+        const decision = await _showReviewCard(engine, card);
+        decisions.push(decision);
+        engine.trackEvent('code_review', { card: card.index, decision });
+      }
+
+      // --- Outcome text ---
+      await engine.wait(600);
+      const outcomeBlock = document.createElement('div');
+      outcomeBlock.className = 'terminal-block';
+      engine.sceneEl.appendChild(outcomeBlock);
+
+      const caughtBug = decisions[2] === 'flag';
+      engine.gameState.caughtDateBug = caughtBug;
+      engine.gameState.reviewDecisions = decisions;
+
+      if (caughtBug) {
+        await typeLines(outcomeBlock, [
+          { text: 'Good catch. Your business users think in monthly cycles.', pause: 1000, charsPerSec: 35 },
+          { text: 'Default changed to 30 days. Quarterly toggle added.', class: 'agent', pause: 800, charsPerSec: 35 },
+          { text: 'Agent revised. 4 minutes.', class: 'agent', pause: 1200, charsPerSec: 35 },
+        ], 35, 800);
+      } else {
+        await typeLines(outcomeBlock, [
+          { text: 'All approved. The agent proceeds.', pause: 1200, charsPerSec: 35 },
+          { text: '(A month later, the business team asks why the', pause: 800, charsPerSec: 30 },
+          { text: ' default view only shows one week of data.)', pause: 1000, charsPerSec: 30 },
+          { text: 'Agent revised. 4 minutes.', class: 'agent', pause: 1200, charsPerSec: 35 },
+        ], 35, 800);
+      }
+
+      // Advance to stamp scene
+      await engine.wait(1000);
+      await engine.loadScene('aug_quality_stamp');
     },
   },
 
   /* -------------------------------------------------------
-     Stage 3: Quality Gate — Choice
+     Stage 3: Quality Gate — Approval Stamp
      ------------------------------------------------------- */
-  aug_quality_choice: {
-    id: 'aug_quality_choice',
+  aug_quality_stamp: {
+    id: 'aug_quality_stamp',
     chapter: 2,
     chapterTitle: 'The Build',
     lines: null,
-    choices: [
-      {
-        id: 'approve',
-        label: 'Approve and proceed to UAT',
-        next: 'aug_quality_uat',
-      },
-      {
-        id: 'more_changes',
-        label: "Request more changes \u2014 the color scheme doesn't match brand guidelines",
-        next: 'aug_quality_morechanges',
-      },
-    ],
-  },
+    choices: null,
+    next: null,
 
-  /* -------------------------------------------------------
-     Stage 3: Quality Gate — More changes branch
-     ------------------------------------------------------- */
-  aug_quality_morechanges: {
-    id: 'aug_quality_morechanges',
-    chapter: 2,
-    chapterTitle: 'The Build',
-    lines: [
-      { text: '"Use our brand palette. Primary: #1B3A5C. Accent: #E87722."', class: 'human', pause: 1000, charsPerSec: 35 },
-      { text: 'Agent updates all component styles. 2 minutes.', class: 'agent', pause: 800, charsPerSec: 35 },
-      { text: 'You review. Approve.', pause: 1000, charsPerSec: 35 },
-    ],
-    next: 'aug_quality_uat',
-    pause: 1200,
+    async onEnter(engine) {
+      // Build stamp UI
+      const container = document.createElement('div');
+      container.className = 'stamp-container';
+      engine.sceneEl.appendChild(container);
+
+      const stampBtn = document.createElement('button');
+      stampBtn.className = 'stamp-btn';
+      stampBtn.textContent = 'APPROVED';
+      container.appendChild(stampBtn);
+
+      const hint = document.createElement('div');
+      hint.className = 'stamp-hint';
+      hint.textContent = 'Click to certify this build for UAT';
+      container.appendChild(hint);
+
+      // Fade in the stamp container
+      await new Promise((resolve) => {
+        gsap.to(container, {
+          opacity: 1,
+          duration: 0.8,
+          ease: 'power2.out',
+          onComplete: resolve,
+        });
+      });
+
+      // Wait for click or Enter key
+      await new Promise((resolve) => {
+        function onStamp() {
+          stampBtn.removeEventListener('click', onStamp);
+          document.removeEventListener('keydown', onKey);
+          resolve();
+        }
+        function onKey(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onStamp();
+          }
+        }
+        stampBtn.addEventListener('click', onStamp);
+        document.addEventListener('keydown', onKey);
+      });
+
+      // --- Stamp "thud" animation ---
+      stampBtn.classList.add('stamped');
+      stampBtn.style.cursor = 'default';
+      hint.style.display = 'none';
+
+      // Scale thud: 1.2 -> 1.0 with bounce
+      await new Promise((resolve) => {
+        gsap.fromTo(stampBtn,
+          { scale: 1.2 },
+          {
+            scale: 1.0,
+            duration: 0.5,
+            ease: 'back.out(2)',
+            onComplete: resolve,
+          }
+        );
+      });
+
+      // Flash pulse on border
+      await new Promise((resolve) => {
+        gsap.fromTo(stampBtn,
+          { boxShadow: '0 0 60px rgba(76, 175, 80, 0.7), inset 0 0 40px rgba(76, 175, 80, 0.15)' },
+          {
+            boxShadow: '0 0 40px rgba(76, 175, 80, 0.4)',
+            duration: 0.8,
+            ease: 'power2.out',
+            onComplete: resolve,
+          }
+        );
+      });
+
+      // Show CERTIFIED text below
+      const certified = document.createElement('div');
+      certified.style.cssText = 'font-size: 0.85rem; color: var(--terminal-green); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 16px; font-weight: 600; opacity: 0;';
+      certified.textContent = 'CERTIFIED';
+      container.appendChild(certified);
+
+      await new Promise((resolve) => {
+        gsap.to(certified, {
+          opacity: 1,
+          duration: 0.5,
+          ease: 'power2.out',
+          onComplete: resolve,
+        });
+      });
+
+      // Type the closing line
+      await engine.wait(800);
+      const closingBlock = document.createElement('div');
+      closingBlock.className = 'terminal-block';
+      engine.sceneEl.appendChild(closingBlock);
+
+      await typeLines(closingBlock, [
+        { text: 'You approved it. The agent built it. The decision was yours.', pause: 2000, charsPerSec: 30 },
+      ], 30, 800);
+
+      engine.trackEvent('stamp_certified', {
+        caughtDateBug: engine.gameState.caughtDateBug,
+      });
+
+      // Advance to UAT
+      await engine.loadScene('aug_quality_uat');
+    },
   },
 
   /* -------------------------------------------------------
