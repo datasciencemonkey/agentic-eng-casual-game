@@ -18,7 +18,7 @@ function _showReviewCard(engine, card) {
     // Header
     const header = document.createElement('div');
     header.className = 'review-card-header';
-    header.textContent = `Review item ${card.index} of 3`;
+    header.textContent = `Review item ${card.index} of 2`;
     el.appendChild(header);
 
     // Separator
@@ -124,10 +124,8 @@ export const scenes = {
     chapter: 1,
     chapterTitle: 'The Brief',
     lines: [
-      { text: "You've shipped 200 projects.", pause: 3000, charsPerSec: 25 },
-      { text: "How many shipped the way you planned?", pause: 3000, charsPerSec: 25 },
-      { text: "How many shipped on time?", pause: 2000, charsPerSec: 25 },
-      { text: "You already know the answer.", pause: 2000, charsPerSec: 25 },
+      { text: "You've shipped 200 projects.", pause: 2500, charsPerSec: 30 },
+      { text: "How many shipped on time?", pause: 2000, charsPerSec: 30 },
     ],
     next: 'act1_scenario',
   },
@@ -142,7 +140,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'act1_estimate',
-    pause: 2000,
+    pause: 1500,
 
     async onEnter(engine) {
       // Create a terminal block container
@@ -164,7 +162,7 @@ export const scenes = {
       // Add the time hint below the terminal block
       const hint = document.createElement('div');
       hint.className = 'time-hint';
-      hint.textContent = 'This experience takes about 8 minutes.';
+      hint.textContent = 'This experience takes about 5 minutes.';
       engine.sceneEl.appendChild(hint);
       hint.style.opacity = '0';
       gsap.to(hint, { opacity: 1, duration: 0.6, ease: 'power2.out' });
@@ -363,10 +361,10 @@ export const scenes = {
     async onEnter(engine) {
       // --- 1. Type the intro lines ---
       const introLines = [
-        { text: 'You assemble the team.', pause: 800 },
-        { text: '1 PM. 2 backend devs. 1 frontend dev. 1 data engineer. 1 QA.', pause: 800 },
-        { text: 'Six calendars. One shared goal. Zero shared context.', pause: 1200 },
-        { text: 'First available slot for a kickoff? Next Thursday.', pause: 1000 },
+        { text: 'You assemble the team.', pause: 600 },
+        { text: '1 PM. 2 backend devs. 1 frontend dev. 1 data engineer. 1 QA.', pause: 600 },
+        { text: 'Six calendars. One shared goal. Zero shared context.', pause: 800 },
+        { text: 'First available slot for a kickoff? Next Thursday.', pause: 600 },
       ];
 
       engine._typingActive = true;
@@ -509,8 +507,8 @@ export const scenes = {
                 }
               });
 
-              // After 4 failed attempts, hint at Thursday
-              if (attempts >= 4) {
+              // After 3 failed attempts, hint at Thursday
+              if (attempts >= 3) {
                 cellsByCol[3].forEach((c) => {
                   if (c.dataset.occupied === '0') {
                     c.classList.add('hint-pulse');
@@ -628,11 +626,11 @@ export const scenes = {
     chapter: 2,
     chapterTitle: 'The Build',
     lines: [
-      { text: 'Requirements are "final."', pause: 1200 },
-      { text: '(They are never final.)', pause: 800 },
+      { text: 'Requirements are "final."', pause: 800 },
+      { text: '(They are never final.)', pause: 600 },
     ],
     next: 'trad_building_intro',
-    pause: 2000,
+    pause: 1500,
   },
 
   /* -------------------------------------------------------
@@ -643,9 +641,8 @@ export const scenes = {
     chapter: 2,
     chapterTitle: 'The Build',
     lines: [
-      { text: 'Architecture review: 3 weeks.', pause: 800 },
-      { text: 'Two senior engineers disagree on microservices vs. monolith.', pause: 800 },
-      { text: 'A compromise is reached. It satisfies nobody.', pause: 1200 },
+      { text: 'Your team starts building.', pause: 600 },
+      { text: 'But first: authentication.', pause: 600 },
     ],
     choices: [
       {
@@ -704,31 +701,25 @@ export const scenes = {
     chapterTitle: 'The Build',
     counters: { days: 95, cost: 250000, meetings: 18, people: 6 },
     lines: (gameState) => {
-      const base = [
-        { text: 'The data engineer finishes the pipeline.', pause: 800 },
-        { text: 'It works on the test dataset. Production data is 40x larger.', pause: 800 },
-      ];
+      const base = [];
 
       // Consequence echo: reference the scoping choice
       const scopeChoice = gameState.choices?.trad_scoping_intro;
       if (scopeChoice === 'fast_track') {
-        base.push({ text: 'The three stakeholder addendums from Week 1? Two of them just became P0 bugs.', class: 'echo warning', pause: 1200 });
+        base.push({ text: 'The three stakeholder addendums from Week 1? Two of them just became P0 bugs.', class: 'echo warning', pause: 600 });
       } else if (scopeChoice === 'thorough') {
-        base.push({ text: 'The 58 Slack threads from discovery? Someone archived the channel. Three decisions are now untraceable.', class: 'echo warning', pause: 1200 });
+        base.push({ text: 'The 58 Slack threads from discovery? Someone archived the channel. Three decisions are now untraceable.', class: 'echo warning', pause: 600 });
       }
 
       base.push(
-        { text: 'Performance tuning: 3 more weeks.', pause: 1000 },
-        { text: 'Someone built a workaround in a notebook.', pause: 800 },
-        { text: 'It works. Nobody knows how. Everyone depends on it.', pause: 1200 },
-        { text: 'An SI sends a revised SOW. +$140K. +8 weeks.', pause: 800 },
-        { text: 'You absorb it. What choice do you have?', pause: 1000 },
+        { text: 'The data pipeline works on test data. Production is 40x larger.', pause: 600 },
+        { text: 'An SI sends a revised SOW. +$140K. +8 weeks.', pause: 600 },
       );
 
       return base;
     },
     next: 'trad_quality',
-    pause: 1500,
+    pause: 1000,
   },
 
   /* -------------------------------------------------------
@@ -748,7 +739,7 @@ export const scenes = {
       const introLines = [
         { text: 'Code review begins. Reviewer 1 is on PTO. Reviewer 2 has 47 open PRs.', pause: 1000 },
         { text: 'Review takes 3 weeks.', pause: 1000 },
-        { text: 'QA finds 22 bugs. Here are 6 that need your call:', pause: 1200 },
+        { text: 'QA finds 22 bugs. Here are 4 that need your call:', pause: 1200 },
       ];
       await typeLines(engine.sceneEl, introLines, 40, 800, () => engine._skipTyping);
 
@@ -756,9 +747,7 @@ export const scenes = {
       const bugs = [
         { severity: 'critical', desc: 'Auth tokens don\u2019t expire after logout', fixCost: 4 },
         { severity: 'critical', desc: 'Dashboard shows wrong customer for cached sessions', fixCost: 3 },
-        { severity: 'cosmetic', desc: 'Header font doesn\u2019t match brand guidelines', fixCost: 1 },
         { severity: 'unclear',  desc: '\u201CTotal revenue\u201D includes canceled orders', fixCost: 2 },
-        { severity: 'cosmetic', desc: 'Tooltip overlaps on mobile viewport', fixCost: 1 },
         { severity: 'critical', desc: 'PII visible in server error logs', fixCost: 3 },
       ];
 
@@ -847,17 +836,17 @@ export const scenes = {
 
       // --- Outcome ---
       let outcomeText;
-      if (fixed >= 4) {
+      if (fixed >= 3) {
         outcomeText = 'Responsible choice. Two more sprints added. The PM estimates 3 more weeks.';
-      } else if (shipped >= 4) {
+      } else if (shipped >= 3) {
         outcomeText = 'Bold call. You ship on time. Legal calls on Day 3 about the auth tokens.';
       } else {
         outcomeText = 'Compromise. Some bugs ship, some get fixed. Nobody\u2019s fully happy.';
       }
 
       const outLines = [
-        { text: outcomeText, pause: 1500 },
-        { text: 'UAT with business users. \u201CThis isn\u2019t what we asked for.\u201D', pause: 1200 },
+        { text: outcomeText, pause: 1000 },
+        { text: 'UAT with business users. \u201CThis isn\u2019t what we asked for.\u201D', pause: 800 },
       ];
       await typeLines(engine.sceneEl, outLines, 40, 800, () => engine._skipTyping);
 
@@ -895,7 +884,7 @@ export const scenes = {
       }
       return 'reveal_pregap';
     },
-    pause: 2000,
+    pause: 1500,
   },
 
   /* -------------------------------------------------------
@@ -906,11 +895,11 @@ export const scenes = {
     chapter: 2,
     chapterTitle: 'The Build',
     lines: [
-      { text: 'That was one way.', pause: 1500 },
-      { text: 'Ready to see another?', pause: 800 },
+      { text: 'That was one way.', pause: 1000 },
+      { text: 'Ready to see another?', pause: 600 },
     ],
     next: 'act1_doors_return',
-    pause: 2000,
+    pause: 1500,
   },
 
   /* -------------------------------------------------------
@@ -986,12 +975,12 @@ export const scenes = {
     chapter: 2,
     chapterTitle: 'The Build',
     lines: [
-      { text: 'Same CEO. Same ask. Same data.', pause: 1500, charsPerSec: 25 },
-      { text: 'Different approach.', pause: 2000, charsPerSec: 25 },
-      { text: 'You open a terminal. One person. One agent.', pause: 1200, charsPerSec: 25 },
+      { text: 'Same CEO. Same ask. Same data.', pause: 1000, charsPerSec: 25 },
+      { text: 'Different approach.', pause: 1500, charsPerSec: 25 },
+      { text: 'You open a terminal. One person. One agent.', pause: 800, charsPerSec: 25 },
     ],
     next: 'aug_scoping_catalog',
-    pause: 1500,
+    pause: 1000,
   },
 
   /* -------------------------------------------------------
@@ -1005,7 +994,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'aug_scoping_choice',
-    pause: 1500,
+    pause: 1000,
 
     async onEnter(engine) {
       // The human prompt
@@ -1017,10 +1006,10 @@ export const scenes = {
         {
           text: '"Build a customer insights app. Connect to the data lake. Serve it on Databricks Apps. Ship it governed."',
           class: 'human',
-          pause: 1500,
+          pause: 1000,
           charsPerSec: 35,
         },
-      ], 35, 1500);
+      ], 35, 1000);
 
       // The catalog scan — slow, deliberate
       const catalogBlock = document.createElement('div');
@@ -1028,15 +1017,14 @@ export const scenes = {
       engine.sceneEl.appendChild(catalogBlock);
 
       await typeLines(catalogBlock, [
-        { text: 'Scanning Unity Catalog...', class: 'agent', pause: 1200, charsPerSec: 30 },
-        { text: 'Found schema: customer_360', class: 'agent', pause: 1200, charsPerSec: 30 },
-        { text: '  - customer_metrics (42 columns, daily refresh)', class: 'agent', pause: 1200, charsPerSec: 30 },
-        { text: '  - churn_predictions (ML model output, updated hourly)', class: 'agent', pause: 1200, charsPerSec: 30 },
-        { text: '  - purchase_history (3.2B rows, partitioned by date)', class: 'agent', pause: 1200, charsPerSec: 30 },
-        { text: 'Checking permissions... \u2713 read access via data_analyst role', class: 'agent', pause: 1200, charsPerSec: 30 },
-        { text: "Column 'email' tagged PII \u2014 will use masked view", class: 'agent', pause: 1200, charsPerSec: 30 },
-        { text: "Column 'ssn' tagged RESTRICTED \u2014 excluded", class: 'agent', pause: 1500, charsPerSec: 30 },
-      ], 30, 1200);
+        { text: 'Scanning Unity Catalog...', class: 'agent', pause: 800, charsPerSec: 40 },
+        { text: 'Found schema: customer_360', class: 'agent', pause: 800, charsPerSec: 40 },
+        { text: '  - customer_metrics (42 columns, daily refresh)', class: 'agent', pause: 800, charsPerSec: 40 },
+        { text: '  - churn_predictions (ML model output, updated hourly)', class: 'agent', pause: 800, charsPerSec: 40 },
+        { text: '  - purchase_history (3.2B rows, partitioned by date)', class: 'agent', pause: 800, charsPerSec: 40 },
+        { text: 'Checking permissions... \u2713 read access via data_analyst role', class: 'agent', pause: 800, charsPerSec: 40 },
+        { text: "Column 'email' tagged PII \u2014 will use masked view", class: 'agent', pause: 800, charsPerSec: 40 },
+      ], 40, 800);
 
       // Agent asks about churn view
       const dialogBlock = document.createElement('div');
@@ -1045,7 +1033,7 @@ export const scenes = {
 
       await typeLines(dialogBlock, [
         { text: 'I found churn predictions alongside purchase history.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'Should the app include a churn risk view?', class: 'agent', pause: 1500, charsPerSec: 35 },
+        { text: 'Should the app include a churn risk view?', class: 'agent', pause: 1000, charsPerSec: 35 },
         { text: '"Yes. But filter to accounts over $50K ARR."', class: 'human', pause: 1000, charsPerSec: 35 },
         { text: 'Understood. Adding ARR filter to churn view.', class: 'agent', pause: 800, charsPerSec: 35 },
       ], 35, 800);
@@ -1087,7 +1075,7 @@ export const scenes = {
       { text: 'Both deploy natively on Databricks Apps with zero auth config.', class: 'agent', pause: 1000, charsPerSec: 35 },
     ],
     next: 'aug_scoping_converge',
-    pause: 1200,
+    pause: 800,
   },
 
   /* -------------------------------------------------------
@@ -1103,7 +1091,7 @@ export const scenes = {
       { text: 'with zero auth config.', class: 'agent', pause: 1000, charsPerSec: 35 },
     ],
     next: 'aug_scoping_converge',
-    pause: 1200,
+    pause: 800,
   },
 
   /* -------------------------------------------------------
@@ -1115,12 +1103,12 @@ export const scenes = {
     chapterTitle: 'The Build',
     counters: { hours: 2, cost: 8, meetings: 0, people: 1, tokenCost: 8 },
     lines: [
-      { text: 'Scoping complete.', pause: 800, charsPerSec: 30 },
-      { text: 'Hours elapsed: 2. Meetings: 0.', pause: 800, charsPerSec: 30 },
-      { text: 'Every decision logged in MLflow.', pause: 1200, charsPerSec: 30 },
+      { text: 'Scoping complete.', pause: 600, charsPerSec: 30 },
+      { text: 'Hours elapsed: 2. Meetings: 0.', pause: 600, charsPerSec: 30 },
+      { text: 'Every decision logged in MLflow.', pause: 800, charsPerSec: 30 },
     ],
     next: 'aug_building_intro',
-    pause: 1500,
+    pause: 1000,
   },
 
   /* -------------------------------------------------------
@@ -1134,7 +1122,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'aug_building_flag',
-    pause: 1500,
+    pause: 1000,
 
     async onEnter(engine) {
       const block = document.createElement('div');
@@ -1142,19 +1130,19 @@ export const scenes = {
       engine.sceneEl.appendChild(block);
 
       await typeLines(block, [
-        { text: 'Auth? Databricks Apps handles it. SSO out of the box.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'No procurement. No DPA. No security review of a third-party vendor.', class: 'agent', pause: 1000, charsPerSec: 35 },
-      ], 35, 800);
+        { text: 'Auth? Databricks Apps handles it. SSO out of the box.', class: 'agent', pause: 600, charsPerSec: 35 },
+        { text: 'No procurement. No DPA. No security review of a third-party vendor.', class: 'agent', pause: 600, charsPerSec: 35 },
+      ], 35, 600);
 
       const block2 = document.createElement('div');
       block2.className = 'terminal-block';
       engine.sceneEl.appendChild(block2);
 
       await typeLines(block2, [
-        { text: 'Data access? Unity Catalog.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'Same governance your data team already configured.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: "The agent doesn't bypass policy. It operates within it.", class: 'agent', pause: 1200, charsPerSec: 35 },
-      ], 35, 800);
+        { text: 'Data access? Unity Catalog.', class: 'agent', pause: 600, charsPerSec: 35 },
+        { text: 'Same governance your data team already configured.', class: 'agent', pause: 600, charsPerSec: 35 },
+        { text: "The agent doesn't bypass policy. It operates within it.", class: 'agent', pause: 800, charsPerSec: 35 },
+      ], 35, 600);
 
       const block3 = document.createElement('div');
       block3.className = 'terminal-block';
@@ -1192,7 +1180,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'aug_building_stats',
-    pause: 1500,
+    pause: 1000,
 
     async onEnter(engine) {
       const block = document.createElement('div');
@@ -1203,46 +1191,46 @@ export const scenes = {
         {
           text: '\u26a0 Agent flagged an issue:',
           class: 'warning',
-          pause: 1200,
+          pause: 800,
           charsPerSec: 30,
         },
         {
           text: 'The churn_predictions table has a 30-day lookback window.',
           class: 'agent',
-          pause: 1000,
+          pause: 800,
           charsPerSec: 30,
         },
         {
           text: 'But purchase_history suggests a 90-day sales cycle',
           class: 'agent',
-          pause: 800,
+          pause: 600,
           charsPerSec: 30,
         },
         {
           text: 'for accounts over $50K. Using 30-day lookback may',
           class: 'agent',
-          pause: 800,
+          pause: 600,
           charsPerSec: 30,
         },
         {
           text: 'undercount at-risk accounts by ~40%.',
           class: 'agent',
-          pause: 1500,
+          pause: 1000,
           charsPerSec: 30,
         },
         {
           text: 'Extend lookback to 90 days for the filtered ARR segment. Shall I proceed?',
           class: 'agent',
-          pause: 1500,
+          pause: 1000,
           charsPerSec: 30,
         },
         {
           text: '"Yes. Good catch."',
           class: 'human',
-          pause: 1000,
+          pause: 800,
           charsPerSec: 30,
         },
-      ], 30, 1000);
+      ], 30, 800);
     },
   },
 
@@ -1275,7 +1263,7 @@ export const scenes = {
       return base;
     },
     next: 'aug_quality_intro',
-    pause: 1500,
+    pause: 1000,
   },
 
   /* -------------------------------------------------------
@@ -1288,7 +1276,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'aug_quality_review',
-    pause: 2000,
+    pause: 1500,
 
     async onEnter(engine) {
       // Slow warm shift
@@ -1303,9 +1291,9 @@ export const scenes = {
       engine.sceneEl.appendChild(block);
 
       await typeLines(block, [
-        { text: 'The agent is done building.', pause: 2000, charsPerSec: 25 },
-        { text: "Now it's your turn.", pause: 1500, charsPerSec: 25 },
-      ], 25, 1500);
+        { text: 'The agent is done building.', pause: 1500, charsPerSec: 25 },
+        { text: "Now it's your turn.", pause: 1000, charsPerSec: 25 },
+      ], 25, 1000);
     },
   },
 
@@ -1328,7 +1316,7 @@ export const scenes = {
 
       await typeLines(introBlock, [
         { text: 'You open the diff. 4,200 lines across 23 files.', pause: 1200, charsPerSec: 35 },
-        { text: 'The agent highlights 3 decisions for your review:', class: 'agent', pause: 800, charsPerSec: 35 },
+        { text: 'The agent highlights 2 decisions for your review:', class: 'agent', pause: 800, charsPerSec: 35 },
       ], 35, 800);
 
       // --- Review card data ---
@@ -1342,13 +1330,6 @@ export const scenes = {
         },
         {
           index: 2,
-          title: 'PII column masking',
-          code: "if column.has_tag('PII'):\n    view = apply_mask(column, method='hash')\n    log_access(user, column, 'masked')",
-          reasoning: "Unity Catalog PII tags detected on 'email' and 'phone'. Auto-masked before frontend render. Access logged.",
-          correctAction: 'approve',
-        },
-        {
-          index: 3,
           title: 'Default dashboard view window',
           code: "const DEFAULT_RANGE = '7d';\nconst dateFilter = getRange(DEFAULT_RANGE);",
           reasoning: 'Set to 7-day window for fast initial load. Reduces query scan to most recent partition.',
@@ -1377,7 +1358,7 @@ export const scenes = {
       outcomeBlock.className = 'terminal-block';
       engine.sceneEl.appendChild(outcomeBlock);
 
-      const caughtBug = decisions[2] === 'flag';
+      const caughtBug = decisions[1] === 'flag';
       engine.gameState.caughtDateBug = caughtBug;
       engine.gameState.reviewDecisions = decisions;
 
@@ -1514,7 +1495,7 @@ export const scenes = {
       engine.sceneEl.appendChild(closingBlock);
 
       await typeLines(closingBlock, [
-        { text: 'You approved it. The agent built it. The decision was yours.', pause: 2000, charsPerSec: 30 },
+        { text: 'You approved it. The agent built it. The decision was yours.', pause: 1500, charsPerSec: 30 },
       ], 30, 800);
 
       engine.trackEvent('stamp_certified', {
@@ -1537,7 +1518,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'aug_quality_tagline',
-    pause: 1500,
+    pause: 1000,
 
     async onEnter(engine) {
       const block = document.createElement('div');
@@ -1545,39 +1526,39 @@ export const scenes = {
       engine.sceneEl.appendChild(block);
 
       await typeLines(block, [
-        { text: 'You walk a business user through the app.', pause: 800, charsPerSec: 35 },
-        { text: 'Live data. Real dashboards. Their actual customers.', pause: 1200, charsPerSec: 35 },
-      ], 35, 800);
+        { text: 'You walk a business user through the app.', pause: 600, charsPerSec: 35 },
+        { text: 'Live data. Real dashboards. Their actual customers.', pause: 800, charsPerSec: 35 },
+      ], 35, 600);
 
       const block2 = document.createElement('div');
       block2.className = 'terminal-block';
       engine.sceneEl.appendChild(block2);
 
       await typeLines(block2, [
-        { text: '"Can you add a filter for region?"', class: 'human', pause: 1000, charsPerSec: 35 },
-        { text: 'You tell the agent. Done in 4 minutes.', class: 'agent', pause: 1200, charsPerSec: 35 },
-      ], 35, 800);
+        { text: '"Can you add a filter for region?"', class: 'human', pause: 800, charsPerSec: 35 },
+        { text: 'You tell the agent. Done in 4 minutes.', class: 'agent', pause: 800, charsPerSec: 35 },
+      ], 35, 600);
 
       const block3 = document.createElement('div');
       block3.className = 'terminal-block';
       engine.sceneEl.appendChild(block3);
 
       await typeLines(block3, [
-        { text: '"What about an export to PDF for the board deck?"', class: 'human', pause: 1000, charsPerSec: 35 },
-        { text: 'Agent adds it. 6 minutes. Including print-friendly styling.', class: 'agent', pause: 1500, charsPerSec: 35 },
-      ], 35, 800);
+        { text: '"What about an export to PDF for the board deck?"', class: 'human', pause: 800, charsPerSec: 35 },
+        { text: 'Agent adds it. 6 minutes. Including print-friendly styling.', class: 'agent', pause: 1000, charsPerSec: 35 },
+      ], 35, 600);
 
       const block4 = document.createElement('div');
       block4.className = 'terminal-block';
       engine.sceneEl.appendChild(block4);
 
       await typeLines(block4, [
-        { text: 'The business user says:', pause: 800, charsPerSec: 35 },
-        { text: '"This is exactly what we asked for."', pause: 1500, charsPerSec: 30 },
-        { text: '', pause: 500 },
-        { text: '(Because you were in the room when they asked,', pause: 800, charsPerSec: 30 },
-        { text: ' and in the terminal when it was built.)', pause: 1200, charsPerSec: 30 },
-      ], 30, 800);
+        { text: 'The business user says:', pause: 600, charsPerSec: 35 },
+        { text: '"This is exactly what we asked for."', pause: 1000, charsPerSec: 30 },
+        { text: '', pause: 400 },
+        { text: '(Because you were in the room when they asked,', pause: 600, charsPerSec: 30 },
+        { text: ' and in the terminal when it was built.)', pause: 800, charsPerSec: 30 },
+      ], 30, 600);
     },
   },
 
@@ -1592,7 +1573,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'aug_delivery',
-    pause: 3000,
+    pause: 2000,
 
     async onEnter(engine) {
       // Clear the scene for the tagline
@@ -1657,7 +1638,7 @@ export const scenes = {
       }
       return 'reveal_pregap';
     },
-    pause: 2000,
+    pause: 1500,
 
     async onEnter(engine) {
       // Remove quality gate warm state
@@ -1672,34 +1653,34 @@ export const scenes = {
       engine.sceneEl.appendChild(block);
 
       await typeLines(block, [
-        { text: 'It ships. All of it.', pause: 1000, charsPerSec: 30 },
-        { text: 'Dashboard loads in 800ms.', pause: 800, charsPerSec: 35 },
-        { text: 'All six features. Plus two the business user added in UAT.', pause: 1200, charsPerSec: 35 },
-      ], 35, 800);
+        { text: 'It ships. All of it.', pause: 800, charsPerSec: 30 },
+        { text: 'Dashboard loads in 800ms.', pause: 600, charsPerSec: 35 },
+        { text: 'All six features. Plus two the business user added in UAT.', pause: 800, charsPerSec: 35 },
+      ], 35, 600);
 
       const block2 = document.createElement('div');
       block2.className = 'terminal-block';
       engine.sceneEl.appendChild(block2);
 
       await typeLines(block2, [
-        { text: 'MLflow traced every agent action.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'AI Gateway tracked every token: $47.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'Unity Catalog logged every data access.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'Databricks Apps handled auth, hosting, and SSL.', class: 'agent', pause: 1200, charsPerSec: 35 },
-      ], 35, 800);
+        { text: 'MLflow traced every agent action.', class: 'agent', pause: 600, charsPerSec: 35 },
+        { text: 'AI Gateway tracked every token: $47.', class: 'agent', pause: 600, charsPerSec: 35 },
+        { text: 'Unity Catalog logged every data access.', class: 'agent', pause: 600, charsPerSec: 35 },
+        { text: 'Databricks Apps handled auth, hosting, and SSL.', class: 'agent', pause: 800, charsPerSec: 35 },
+      ], 35, 600);
 
       const block3 = document.createElement('div');
       block3.className = 'terminal-block';
       engine.sceneEl.appendChild(block3);
 
       await typeLines(block3, [
-        { text: 'The CEO asks: "How did this take one day?"', pause: 1200, charsPerSec: 30 },
-        { text: 'You open the MLflow experiment.', pause: 800, charsPerSec: 30 },
-        { text: 'You show her every decision, every review, every cost.', pause: 800, charsPerSec: 30 },
-        { text: 'She can audit the entire build in 20 minutes.', pause: 1500, charsPerSec: 30 },
-        { text: '', pause: 500 },
-        { text: 'You have a very good answer.', pause: 1500, charsPerSec: 25 },
-      ], 30, 800);
+        { text: 'The CEO asks: "How did this take one day?"', pause: 800, charsPerSec: 30 },
+        { text: 'You open the MLflow experiment.', pause: 600, charsPerSec: 30 },
+        { text: 'You show her every decision, every review, every cost.', pause: 600, charsPerSec: 30 },
+        { text: 'She can audit the entire build in 20 minutes.', pause: 1000, charsPerSec: 30 },
+        { text: '', pause: 400 },
+        { text: 'You have a very good answer.', pause: 1000, charsPerSec: 25 },
+      ], 30, 600);
     },
   },
 
@@ -1711,11 +1692,11 @@ export const scenes = {
     chapter: 2,
     chapterTitle: 'The Build',
     lines: [
-      { text: 'That was one way.', pause: 1500, charsPerSec: 25 },
-      { text: 'Ready to see the other?', pause: 800, charsPerSec: 25 },
+      { text: 'That was one way.', pause: 1000, charsPerSec: 25 },
+      { text: 'Ready to see the other?', pause: 600, charsPerSec: 25 },
     ],
     next: 'act1_doors_return',
-    pause: 2000,
+    pause: 1500,
   },
 
   /* =============================================================
@@ -1757,7 +1738,7 @@ export const scenes = {
         opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', onComplete: r
       }));
 
-      await engine.wait(2000);
+      await engine.wait(1500);
 
       // Animate line 2
       await new Promise(r => gsap.to(line2, {
@@ -1880,7 +1861,7 @@ export const scenes = {
       engine.sceneEl.appendChild(scorecard);
 
       // -- Animate rows one by one --
-      const STAGGER = 300;
+      const STAGGER = 200;
 
       for (let i = 0; i < allRowEls.length; i++) {
         const { el, data, type } = allRowEls[i];
@@ -1945,8 +1926,8 @@ export const scenes = {
         }
       }
 
-      // -- 5 seconds of silence — let the numbers sit --
-      await engine.wait(5000);
+      // -- 3 seconds of silence — let the numbers sit --
+      await engine.wait(3000);
 
       // Reset scene max-width for next scenes
       engine.sceneEl.style.maxWidth = '';
@@ -1975,8 +1956,8 @@ export const scenes = {
       engine.sceneEl.appendChild(hookBlock);
 
       await typeLines(hookBlock, [
-        { text: "But here's what the scorecard doesn't show:", pause: 2000, charsPerSec: 30 },
-      ], 30, 2000);
+        { text: "But here's what the scorecard doesn't show:", pause: 1500, charsPerSec: 30 },
+      ], 30, 1500);
 
       // Build throughput comparison
       const hidden = document.createElement('div');
@@ -2020,10 +2001,10 @@ export const scenes = {
       engine.sceneEl.appendChild(hidden);
 
       // Stagger reveal rows
-      await staggerReveal(rowEls, 0.4);
+      await staggerReveal(rowEls, 0.3);
 
-      // Pause 3 seconds
-      await engine.wait(3000);
+      // Pause 2 seconds
+      await engine.wait(2000);
 
       engine.sceneEl.style.maxWidth = '';
       engine.sceneEl.style.alignItems = '';
@@ -2040,7 +2021,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'reveal_annotations',
-    pause: 4000,
+    pause: 2800,
 
     async onEnter(engine) {
       const msg = document.createElement('div');
@@ -2072,7 +2053,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'epilogue_intro',
-    pause: 4000,
+    pause: 3000,
 
     async onEnter(engine) {
       const gs = engine.gameState;
@@ -2148,7 +2129,7 @@ export const scenes = {
       }
 
       // Stagger reveal
-      await staggerReveal(rowEls, 0.4);
+      await staggerReveal(rowEls, 0.3);
     },
   },
 
@@ -2164,11 +2145,11 @@ export const scenes = {
     chapter: 4,
     chapterTitle: 'What Happens Next',
     lines: [
-      { text: 'Day 1 was impressive. But you\'ve been here before.', pause: 2000, charsPerSec: 25 },
-      { text: 'The real question is what happens on Day 30.', pause: 2000, charsPerSec: 25 },
+      { text: 'Day 1 was impressive.', pause: 1500, charsPerSec: 25 },
+      { text: 'The real question: what happens next?', pause: 1500, charsPerSec: 25 },
     ],
     next: 'epilogue_day30',
-    pause: 2000,
+    pause: 1500,
   },
 
   /* -------------------------------------------------------
@@ -2180,62 +2161,8 @@ export const scenes = {
     chapterTitle: 'What Happens Next',
     lines: null,
     choices: null,
-    next: 'epilogue_day90',
-    pause: 2000,
-
-    async onEnter(engine) {
-      const block = document.createElement('div');
-      block.className = 'terminal-block';
-      engine.sceneEl.appendChild(block);
-
-      await typeLines(block, [
-        { text: 'Day 30:', pause: 1200, charsPerSec: 30 },
-        { text: 'The data schema changes. A new column is added to customer_metrics.', pause: 1000, charsPerSec: 30 },
-        { text: 'Unity Catalog lineage flags every downstream dependency.', pause: 1000, charsPerSec: 30 },
-        { text: 'The agent proposes a migration. You review and approve.', pause: 1000, charsPerSec: 30 },
-        { text: 'Downtime: 0.', pause: 1500, charsPerSec: 30 },
-      ], 30, 1000);
-    },
-  },
-
-  /* -------------------------------------------------------
-     Epilogue — Day 90
-     ------------------------------------------------------- */
-  epilogue_day90: {
-    id: 'epilogue_day90',
-    chapter: 4,
-    chapterTitle: 'What Happens Next',
-    lines: null,
-    choices: null,
-    next: 'epilogue_day365',
-    pause: 2000,
-
-    async onEnter(engine) {
-      const block = document.createElement('div');
-      block.className = 'terminal-block';
-      engine.sceneEl.appendChild(block);
-
-      await typeLines(block, [
-        { text: 'Day 90:', pause: 1200, charsPerSec: 30 },
-        { text: 'The churn model starts drifting. MLflow monitoring catches it.', pause: 1000, charsPerSec: 30 },
-        { text: 'Alert fires. The agent retrains on fresh data.', pause: 1000, charsPerSec: 30 },
-        { text: 'You review the evaluation metrics. Approve the new version.', pause: 1000, charsPerSec: 30 },
-        { text: 'Users never notice.', pause: 1500, charsPerSec: 30 },
-      ], 30, 1000);
-    },
-  },
-
-  /* -------------------------------------------------------
-     Epilogue — Day 365
-     ------------------------------------------------------- */
-  epilogue_day365: {
-    id: 'epilogue_day365',
-    chapter: 4,
-    chapterTitle: 'What Happens Next',
-    lines: null,
-    choices: null,
     next: 'epilogue_close',
-    pause: 2000,
+    pause: 1500,
 
     async onEnter(engine) {
       const block = document.createElement('div');
@@ -2243,12 +2170,12 @@ export const scenes = {
       engine.sceneEl.appendChild(block);
 
       await typeLines(block, [
-        { text: 'Day 365:', pause: 1200, charsPerSec: 30 },
-        { text: 'The CEO asks for a mobile version.', pause: 1000, charsPerSec: 30 },
-        { text: 'Same agent. Same catalog. Same governance.', pause: 1000, charsPerSec: 30 },
-        { text: 'You ship it in a day.', pause: 1000, charsPerSec: 30 },
-        { text: 'Again.', pause: 1500, charsPerSec: 25 },
-      ], 30, 1000);
+        { text: 'Day 30:', pause: 800, charsPerSec: 30 },
+        { text: 'The data schema changes. A new column is added to customer_metrics.', pause: 800, charsPerSec: 30 },
+        { text: 'Unity Catalog lineage flags every downstream dependency.', pause: 800, charsPerSec: 30 },
+        { text: 'The agent proposes a migration. You review and approve.', pause: 800, charsPerSec: 30 },
+        { text: 'Downtime: 0.', pause: 1000, charsPerSec: 30 },
+      ], 30, 800);
     },
   },
 
@@ -2262,7 +2189,7 @@ export const scenes = {
     lines: null,
     choices: null,
     next: 'cta_screen',
-    pause: 4000,
+    pause: 1500,
 
     async onEnter(engine) {
       const container = document.createElement('div');
@@ -2270,10 +2197,10 @@ export const scenes = {
       engine.sceneEl.appendChild(container);
 
       await typeLines(container, [
-        { text: 'Development isn\'t a simulation.', pause: 2000, charsPerSec: 20 },
+        { text: 'Development isn\'t a simulation.', pause: 1500, charsPerSec: 20 },
       ], 20, 0);
 
-      await engine.wait(2000);
+      await engine.wait(1500);
 
       await typeLines(container, [
         { text: 'But it doesn\'t have to feel like one.', pause: 0, charsPerSec: 20 },
@@ -2323,7 +2250,7 @@ export const scenes = {
         {
           command: 'share',
           description: 'Send this to your engineering leadership.',
-          href: `mailto:?subject=${encodeURIComponent('Worth 8 minutes \u2014 play this before our Thursday meeting')}&body=${encodeURIComponent('Play this before our Thursday meeting:\n\n' + gameUrl)}`,
+          href: `mailto:?subject=${encodeURIComponent('Worth 5 minutes \u2014 play this before our Thursday meeting')}&body=${encodeURIComponent('Play this before our Thursday meeting:\n\n' + gameUrl)}`,
           trackId: 'share',
         },
       ];

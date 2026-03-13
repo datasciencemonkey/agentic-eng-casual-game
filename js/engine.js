@@ -188,7 +188,7 @@ class GameEngine {
     if (sceneLines && sceneLines.length > 0) {
       this._typingActive = true;
       this._skipTyping = false;
-      await typeLines(this.sceneEl, sceneLines, 40, 800, () => this._skipTyping);
+      await typeLines(this.sceneEl, sceneLines, 50, 600, () => this._skipTyping);
       this._typingActive = false;
       this._skipTyping = false;
     }
@@ -312,8 +312,6 @@ class GameEngine {
       'reveal_annotations': 'reveal',
       'epilogue_intro': 'epilogue',
       'epilogue_day30': 'epilogue',
-      'epilogue_day90': 'epilogue',
-      'epilogue_day365': 'epilogue',
       'epilogue_close': 'epilogue',
       'cta_screen': 'epilogue',
     };

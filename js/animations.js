@@ -72,7 +72,7 @@ export function typewriter(el, text, charsPerSec = 40, shouldSkip = null) {
  * @param {Function} [shouldSkip] — optional callback; if truthy, remaining lines are revealed instantly.
  * Returns a promise when all lines are typed.
  */
-export function typeLines(el, lines, charsPerSec = 40, pauseBetween = 800, shouldSkip = null) {
+export function typeLines(el, lines, charsPerSec = 50, pauseBetween = 600, shouldSkip = null) {
   return new Promise(async (resolve) => {
     for (const line of lines) {
       const text = typeof line === 'string' ? line : line.text;
