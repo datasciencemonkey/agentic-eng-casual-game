@@ -432,6 +432,12 @@ export const scenes = {
 
       engine.sceneEl.appendChild(gridEl);
 
+      // Hint text
+      const hintEl = document.createElement('div');
+      hintEl.className = 'cal-hint-text';
+      hintEl.textContent = 'Click a day to schedule the kickoff.';
+      engine.sceneEl.appendChild(hintEl);
+
       // Attempts counter
       const attemptsEl = document.createElement('div');
       attemptsEl.className = 'cal-attempts';

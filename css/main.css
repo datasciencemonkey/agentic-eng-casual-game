@@ -894,6 +894,15 @@ html, body {
   50% { box-shadow: 0 0 10px rgba(76, 175, 80, 0.3); }
 }
 
+.cal-hint-text {
+  text-align: center;
+  color: var(--accent);
+  font-size: 0.75rem;
+  margin-top: 12px;
+  letter-spacing: 0.03em;
+  opacity: 0.6;
+}
+
 .cal-attempts {
   text-align: center;
   color: var(--text-dim);
