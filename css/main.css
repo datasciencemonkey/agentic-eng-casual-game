@@ -1,0 +1,285 @@
+/* ============================================================
+   Is Dev a Simulation? — Dark Cinematic Aesthetic
+   ============================================================ */
+
+:root {
+  --bg: #0a0a0f;
+  --bg-warm: #1a1520;
+  --text: #e0e0e0;
+  --text-dim: #666;
+  --accent: #00e5ff;
+  --accent-warm: #ff9800;
+  --glow: rgba(0, 229, 255, 0.15);
+  --terminal-green: #4caf50;
+  --warning: #ffab00;
+}
+
+/* ---- Reset & Base ---- */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* ---- App Container ---- */
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  transition: background 1.5s ease;
+}
+
+/* ---- Grid Overlay — the simulation substrate ---- */
+
+#grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 229, 255, 0.03) 0px,
+      rgba(0, 229, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 60px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 229, 255, 0.03) 0px,
+      rgba(0, 229, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 60px
+    );
+  animation: grid-pulse 8s ease-in-out infinite;
+}
+
+@keyframes grid-pulse {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 1; }
+}
+
+/* ---- HUD ---- */
+
+#hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 32px;
+  pointer-events: none;
+}
+
+#progress {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#counters {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  text-align: right;
+}
+
+.counter-item {
+  display: inline-block;
+  margin-left: 20px;
+}
+
+.counter-label {
+  color: var(--text-dim);
+}
+
+.counter-value {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---- Scene ---- */
+
+#scene {
+  position: relative;
+  z-index: 5;
+  max-width: 800px;
+  width: 100%;
+  padding: 0 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.2rem;
+  line-height: 1.8;
+  color: var(--text);
+  min-height: 300px;
+}
+
+/* ---- Terminal Block ---- */
+
+.terminal-block {
+  background: #050508;
+  border: 1px solid rgba(0, 229, 255, 0.12);
+  border-radius: 6px;
+  padding: 24px 28px;
+  width: 100%;
+  margin: 16px 0;
+  overflow: hidden;
+}
+
+/* ---- Terminal Lines ---- */
+
+.terminal-line {
+  margin: 4px 0;
+  opacity: 0;
+}
+
+.terminal-line::before {
+  content: '>';
+  color: var(--accent);
+  margin-right: 10px;
+  font-weight: 600;
+}
+
+.terminal-line.agent {
+  color: var(--terminal-green);
+}
+
+.terminal-line.agent::before {
+  color: var(--terminal-green);
+}
+
+.terminal-line.warning {
+  color: var(--warning);
+}
+
+.terminal-line.warning::before {
+  color: var(--warning);
+  content: '!';
+}
+
+.terminal-line.human {
+  color: #fff;
+  font-weight: 500;
+}
+
+.terminal-line.human::before {
+  content: '$';
+  color: #fff;
+}
+
+/* ---- Choices ---- */
+
+#choices {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 40px;
+  padding: 0 32px;
+  opacity: 0;
+}
+
+.choice-btn {
+  background: rgba(10, 10, 15, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  padding: 12px 32px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.02em;
+}
+
+.choice-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px var(--glow), inset 0 0 20px rgba(0, 229, 255, 0.03);
+  transform: scale(1.02);
+  color: #fff;
+}
+
+.choice-btn:active {
+  transform: scale(0.98);
+}
+
+.choice-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---- Typography Helpers ---- */
+
+.tagline {
+  font-size: 1.6rem;
+  text-align: center;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  width: 100%;
+}
+
+.story-drop {
+  color: rgba(224, 224, 224, 0.75);
+  font-style: italic;
+}
+
+/* ---- Utility: Fade ---- */
+
+.fade-in {
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+.fade-out {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* ---- Scrollbar (for overflow content) ---- */
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.15);
+  border-radius: 2px;
+}
