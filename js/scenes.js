@@ -223,7 +223,7 @@ export const scenes = {
       engine.sceneEl.appendChild(lineEl);
       gsap.set(lineEl, { opacity: 1 });
 
-      await typewriter(lineEl, 'Before you choose a path — how long would this take your team?', 30);
+      await typewriter(lineEl, 'How long would this take your team today? Lock in your estimate.', 30);
 
       await engine.wait(800);
 
@@ -268,7 +268,7 @@ export const scenes = {
           notedEl.className = 'terminal-line';
           engine.sceneEl.appendChild(notedEl);
           gsap.set(notedEl, { opacity: 1 });
-          await typewriter(notedEl, 'Noted.', 30);
+          await typewriter(notedEl, 'Logged. We\'ll come back to that.', 30);
 
           await engine.wait(1000);
 
@@ -299,7 +299,7 @@ export const scenes = {
           notedEl.className = 'terminal-line';
           engine.sceneEl.appendChild(notedEl);
           gsap.set(notedEl, { opacity: 1 });
-          await typewriter(notedEl, 'Noted.', 30);
+          await typewriter(notedEl, 'Logged. We\'ll come back to that.', 30);
 
           await engine.wait(1000);
 
@@ -1800,7 +1800,7 @@ export const scenes = {
 
     async onEnter(engine) {
       // Widen scene container for scorecard
-      engine.sceneEl.style.maxWidth = '960px';
+      engine.sceneEl.style.maxWidth = '1100px';
       engine.sceneEl.style.alignItems = 'center';
 
       // Clear HUD counters — this is a clean reveal
