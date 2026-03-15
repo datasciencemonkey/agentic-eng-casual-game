@@ -1389,24 +1389,21 @@ export const scenes = {
       // Orb: all reviews done
       engine.orbFlash();
 
-      // --- Outcome text ---
+      // --- Outcome text (inline, not in a separate terminal block) ---
       await engine.wait(600);
-      const outcomeBlock = document.createElement('div');
-      outcomeBlock.className = 'terminal-block';
-      engine.sceneEl.appendChild(outcomeBlock);
 
       const caughtBug = decisions[1] === 'flag';
       engine.gameState.caughtDateBug = caughtBug;
       engine.gameState.reviewDecisions = decisions;
 
       if (caughtBug) {
-        await typeLines(outcomeBlock, [
+        await typeLines(engine.sceneEl, [
           { text: 'Good catch. Your business users think in monthly cycles.', pause: 1000, charsPerSec: 35 },
           { text: 'Default changed to 30 days. Quarterly toggle added.', class: 'agent', pause: 800, charsPerSec: 35 },
           { text: 'Agent revised. 4 minutes.', class: 'agent', pause: 1200, charsPerSec: 35 },
         ], 35, 800);
       } else {
-        await typeLines(outcomeBlock, [
+        await typeLines(engine.sceneEl, [
           { text: 'All approved. The agent proceeds.', pause: 1000, charsPerSec: 40 },
           { text: '(A month later, the business team asks why the default shows one week.)', pause: 1000, charsPerSec: 40 },
           { text: 'Agent revised. 4 minutes.', class: 'agent', pause: 800, charsPerSec: 40 },
