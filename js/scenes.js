@@ -1,5 +1,5 @@
 /* ============================================================
-   scenes.js — Scene definitions for "Is Dev a Simulation?"
+   scenes.js — Scene definitions for "Agentic Engineering P2P"
    ============================================================ */
 
 import { typeLines, typewriter, doorReveal, screenShift, staggerReveal, fadeIn, fadeOut, counterTick } from './animations.js';
@@ -115,6 +115,43 @@ function _showReviewCard(engine, card) {
 }
 
 export const scenes = {
+
+  /* -------------------------------------------------------
+     Title Card — branding intro before cold open
+     ------------------------------------------------------- */
+  title_card: {
+    id: 'title_card',
+    chapter: null, // no chapter display for title
+    lines: null,
+    choices: null,
+    next: 'act1_opening',
+    pause: 3000,
+    async onEnter(engine) {
+      // Hide HUD for title card
+      engine.progressEl.textContent = '';
+      engine.countersEl.innerHTML = '';
+
+      const container = document.createElement('div');
+      container.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;text-align:center;';
+
+      const title = document.createElement('div');
+      title.className = 'game-title';
+      title.textContent = 'AGENTIC ENGINEERING P2P';
+      container.appendChild(title);
+
+      const subtitle = document.createElement('div');
+      subtitle.className = 'game-subtitle';
+      subtitle.textContent = 'How Agentic Engineering is Changing Application Development';
+      container.appendChild(subtitle);
+
+      engine.sceneEl.appendChild(container);
+
+      // Animate in
+      gsap.fromTo(title, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' });
+      await new Promise(r => setTimeout(r, 600));
+      gsap.fromTo(subtitle, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out' });
+    }
+  },
 
   /* -------------------------------------------------------
      Act 1, Scene 1 — Cold open: four slow-burn questions
@@ -1666,6 +1703,8 @@ export const scenes = {
         { text: 'AI Gateway tracked every token: $47.', class: 'agent', pause: 600, charsPerSec: 35 },
         { text: 'Unity Catalog logged every data access.', class: 'agent', pause: 600, charsPerSec: 35 },
         { text: 'Databricks Apps handled auth, hosting, and SSL.', class: 'agent', pause: 800, charsPerSec: 35 },
+        { text: 'Genie Code handles your pipelines, dashboards, and notebooks.', class: 'agent', pause: 800, charsPerSec: 35 },
+        { text: 'CoDA \u2014 coding agents on Databricks Apps \u2014 handles everything else.', class: 'agent', pause: 800, charsPerSec: 35 },
       ], 35, 600);
 
       const block3 = document.createElement('div');
@@ -2292,7 +2331,7 @@ export const scenes = {
       // Footer
       const footer = document.createElement('div');
       footer.className = 'cta-footer';
-      footer.textContent = 'Built on Databricks Apps. Governed by Unity Catalog. Traced by MLflow. Powered by any model you choose.';
+      footer.textContent = 'Agentic Engineering P2P \u2014 Built on Databricks Apps. Governed by Unity Catalog. Traced by MLflow.';
       container.appendChild(footer);
 
       // Stagger-reveal CTAs

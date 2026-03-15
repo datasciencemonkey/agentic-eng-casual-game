@@ -136,7 +136,7 @@ class GameEngine {
       this.analytics.destroy();
     });
 
-    await this.loadScene('act1_opening');
+    await this.loadScene('title_card');
   }
 
   /**
@@ -273,6 +273,7 @@ class GameEngine {
    */
   setAudioMood(sceneId) {
     const moodMap = {
+      'title_card': 'opening',
       'act1_opening': 'opening',
       'act1_scenario': 'opening',
       'act1_estimate': 'opening',

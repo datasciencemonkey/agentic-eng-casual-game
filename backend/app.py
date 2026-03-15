@@ -14,7 +14,7 @@ except ImportError:
 
 _PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-app = FastAPI(title="Is Dev a Simulation? — Analytics")
+app = FastAPI(title="Agentic Engineering P2P — Analytics")
 
 app.add_middleware(
     CORSMiddleware,

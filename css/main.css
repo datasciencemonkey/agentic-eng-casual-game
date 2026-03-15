@@ -1,5 +1,5 @@
 /* ============================================================
-   Is Dev a Simulation? — Dark Cinematic Aesthetic
+   Agentic Engineering P2P — Dark Cinematic Aesthetic
    ============================================================ */
 
 :root {
@@ -1379,6 +1379,44 @@ html, body {
     height: 18px;
     bottom: 16px;
     left: 16px;
+  }
+}
+
+/* ---- Title Card ---- */
+
+.game-title {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.game-subtitle {
+  font-size: 1rem;
+  color: var(--text-dim);
+  letter-spacing: 0.03em;
+  font-weight: 400;
+  max-width: 600px;
+  line-height: 1.5;
+}
+
+@media (min-width: 1200px) and (min-height: 700px) {
+  .game-title {
+    font-size: 3rem;
+  }
+  .game-subtitle {
+    font-size: 1.15rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .game-title {
+    font-size: 1.6rem;
+  }
+  .game-subtitle {
+    font-size: 0.85rem;
   }
 }
 
