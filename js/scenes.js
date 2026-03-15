@@ -91,11 +91,15 @@ function _showReviewCard(engine, card) {
       icon.textContent = isFlagged ? 'FLAGGED FOR REVISION' : 'APPROVED';
       el.appendChild(icon);
 
-      // Animate card to resolved (shrink)
+      // Animate card to resolved (collapse height)
       gsap.to(el, {
-        opacity: 0.5,
-        duration: 0.4,
-        ease: 'power2.out',
+        opacity: 0.35,
+        height: 40,
+        padding: '8px 24px',
+        overflow: 'hidden',
+        marginBottom: 4,
+        duration: 0.5,
+        ease: 'power2.inOut',
         onComplete: () => resolve(choice),
       });
     }
