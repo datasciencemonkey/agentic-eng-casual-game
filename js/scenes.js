@@ -199,7 +199,7 @@ export const scenes = {
       // Add the time hint below the terminal block
       const hint = document.createElement('div');
       hint.className = 'time-hint';
-      hint.textContent = 'This experience takes about 5 minutes.';
+      hint.textContent = 'This takes about 5 minutes per path.';
       engine.sceneEl.appendChild(hint);
       hint.style.opacity = '0';
       gsap.to(hint, { opacity: 1, duration: 0.6, ease: 'power2.out' });
@@ -332,14 +332,14 @@ export const scenes = {
       leftDoor.className = 'door';
       leftDoor.innerHTML =
         '<div class="door-title">[ HUMAN CAPITAL ]</div>' +
-        '<div class="door-subtitle">Hire smart. Plan well. Execute.</div>';
+        '<div class="door-subtitle">Hire smart. Plan hard. Hope it ships.</div>';
 
       // Right door — augmented path
       const rightDoor = document.createElement('div');
       rightDoor.className = 'door';
       rightDoor.innerHTML =
         '<div class="door-title">[ HUMAN + AGENTIC CAPITAL ]</div>' +
-        '<div class="door-subtitle">Hire smart. Amplify with agents. Ship.</div>';
+        '<div class="door-subtitle">Hire smart. Amplify with agents. Ship today.</div>';
 
       container.appendChild(leftDoor);
       container.appendChild(rightDoor);
@@ -664,7 +664,7 @@ export const scenes = {
     chapterTitle: 'The Build',
     lines: [
       { text: 'Requirements are "final."', pause: 800 },
-      { text: '(They are never final.)', pause: 600 },
+      { text: '(They never are.)', pause: 600 },
     ],
     next: 'trad_building_intro',
     pause: 1500,
@@ -961,7 +961,7 @@ export const scenes = {
         // They played traditional — show augmented door
         door.innerHTML =
           '<div class="door-title">[ HUMAN + AGENTIC CAPITAL ]</div>' +
-          '<div class="door-subtitle">Hire smart. Amplify with agents. Ship.</div>';
+          '<div class="door-subtitle">Hire smart. Amplify with agents. Ship today.</div>';
         door.addEventListener('click', () => {
           engine.audio.playClick();
           engine.orbFlash();
@@ -972,7 +972,7 @@ export const scenes = {
         // They played augmented — show traditional door
         door.innerHTML =
           '<div class="door-title">[ HUMAN CAPITAL ]</div>' +
-          '<div class="door-subtitle">Hire smart. Plan well. Execute.</div>';
+          '<div class="door-subtitle">Hire smart. Plan hard. Hope it ships.</div>';
         door.addEventListener('click', () => {
           engine.audio.playClick();
           engine.orbFlash();
@@ -1013,8 +1013,8 @@ export const scenes = {
     chapterTitle: 'The Build',
     lines: [
       { text: 'Same CEO. Same ask. Same data.', pause: 1000, charsPerSec: 25 },
-      { text: 'Different approach.', pause: 1500, charsPerSec: 25 },
-      { text: 'You open a terminal. One person. One agent.', pause: 800, charsPerSec: 25 },
+      { text: 'Different toolchain.', pause: 1500, charsPerSec: 25 },
+      { text: 'You open a terminal. One engineer. One agent.', pause: 800, charsPerSec: 25 },
     ],
     next: 'aug_scoping_catalog',
     pause: 1000,
@@ -1531,7 +1531,7 @@ export const scenes = {
       engine.sceneEl.appendChild(closingBlock);
 
       await typeLines(closingBlock, [
-        { text: 'You approved it. The agent built it. The decision was yours.', pause: 1500, charsPerSec: 30 },
+        { text: 'The agent built it. You decided it was ready.', pause: 1500, charsPerSec: 30 },
       ], 30, 800);
 
       engine.trackEvent('stamp_certified', {
@@ -1703,8 +1703,8 @@ export const scenes = {
         { text: 'AI Gateway tracked every token: $47.', class: 'agent', pause: 600, charsPerSec: 35 },
         { text: 'Unity Catalog logged every data access.', class: 'agent', pause: 600, charsPerSec: 35 },
         { text: 'Databricks Apps handled auth, hosting, and SSL.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'Genie Code handles your pipelines, dashboards, and notebooks.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'CoDA \u2014 coding agents on Databricks Apps \u2014 handles everything else.', class: 'agent', pause: 800, charsPerSec: 35 },
+        { text: 'Pipelines, dashboards, notebooks? That\'s Genie Code — native to Databricks.', class: 'agent', pause: 800, charsPerSec: 35 },
+        { text: 'Full applications on Databricks Apps? That\'s CoDA — any coding agent, governed.', class: 'agent', pause: 800, charsPerSec: 35 },
       ], 35, 600);
 
       const block3 = document.createElement('div');
@@ -1763,12 +1763,12 @@ export const scenes = {
 
       const line1 = document.createElement('div');
       line1.className = 'tagline-line';
-      line1.textContent = 'Before we show you the numbers \u2014';
+      line1.textContent = 'You played both paths.';
       container.appendChild(line1);
 
       const line2 = document.createElement('div');
       line2.className = 'tagline-line';
-      line2.textContent = 'what do you think the gap is?';
+      line2.textContent = 'How far apart do you think they landed?';
       container.appendChild(line2);
 
       // Animate line 1
@@ -2183,8 +2183,8 @@ export const scenes = {
     chapter: 4,
     chapterTitle: 'What Happens Next',
     lines: [
-      { text: 'Day 1 was impressive.', pause: 1500, charsPerSec: 25 },
-      { text: 'The real question: what happens next?', pause: 1500, charsPerSec: 25 },
+      { text: 'Day 1 was fast. But you\'ve seen fast demos before.', pause: 1500, charsPerSec: 25 },
+      { text: 'What happens on Day 30?', pause: 1500, charsPerSec: 25 },
     ],
     next: 'epilogue_day30',
     pause: 1500,
@@ -2241,7 +2241,7 @@ export const scenes = {
       await engine.wait(1500);
 
       await typeLines(container, [
-        { text: 'But it doesn\'t have to feel like one.', pause: 0, charsPerSec: 20 },
+        { text: 'But your delivery timeline might be.', pause: 0, charsPerSec: 20 },
       ], 20, 0);
     },
   },
@@ -2256,8 +2256,8 @@ export const scenes = {
     next: null,
 
     async onEnter(engine) {
-      // 5 seconds of silence (black screen)
-      await engine.wait(5000);
+      // Brief pause (black screen)
+      await engine.wait(1500);
 
       // Build CTA container
       const container = document.createElement('div');
@@ -2288,7 +2288,7 @@ export const scenes = {
         {
           command: 'share',
           description: 'Send this to your engineering leadership.',
-          href: `mailto:?subject=${encodeURIComponent('Worth 5 minutes \u2014 play this before our Thursday meeting')}&body=${encodeURIComponent('Play this before our Thursday meeting:\n\n' + gameUrl)}`,
+          href: `mailto:?subject=${encodeURIComponent('5-minute proof point on agentic delivery \u2014 watch before Thursday')}&body=${encodeURIComponent('Play this before our Thursday meeting:\n\n' + gameUrl)}`,
           trackId: 'share',
         },
       ];
@@ -2331,7 +2331,7 @@ export const scenes = {
       // Footer
       const footer = document.createElement('div');
       footer.className = 'cta-footer';
-      footer.textContent = 'Agentic Engineering P2P \u2014 Built on Databricks Apps. Governed by Unity Catalog. Traced by MLflow.';
+      footer.textContent = 'Any model. Any agent framework. One governed runtime.';
       container.appendChild(footer);
 
       // Stagger-reveal CTAs
@@ -2341,7 +2341,7 @@ export const scenes = {
       gsap.to(footer, { opacity: 1, duration: 0.8, ease: 'power2.out' });
 
       // Replay prompt logic
-      await engine.wait(5000);
+      await engine.wait(2000);
 
       const replay = document.createElement('div');
       replay.className = 'replay-prompt';
