@@ -1699,6 +1699,16 @@ export const scenes = {
       engine.sceneEl.appendChild(block2);
 
       await typeLines(block2, [
+        { text: 'Insights generated in the lakehouse. Reverse ETL\'d into Lakebase.', class: 'agent', pause: 600, charsPerSec: 35 },
+        { text: 'Sub-millisecond lookups. Scales to millions of concurrent users.', class: 'agent', pause: 600, charsPerSec: 35 },
+        { text: 'Agents branch and checkpoint databases on Lakebase — safe rollbacks, instant restore.', class: 'agent', pause: 800, charsPerSec: 35 },
+      ], 35, 600);
+
+      const block3a = document.createElement('div');
+      block3a.className = 'terminal-block';
+      engine.sceneEl.appendChild(block3a);
+
+      await typeLines(block3a, [
         { text: 'MLflow traced every agent action.', class: 'agent', pause: 600, charsPerSec: 35 },
         { text: 'AI Gateway tracked every token: $47.', class: 'agent', pause: 600, charsPerSec: 35 },
         { text: 'Unity Catalog logged every data access.', class: 'agent', pause: 600, charsPerSec: 35 },
@@ -2211,8 +2221,9 @@ export const scenes = {
         { text: 'Day 30:', pause: 800, charsPerSec: 30 },
         { text: 'The data schema changes. A new column is added to customer_metrics.', pause: 800, charsPerSec: 30 },
         { text: 'Unity Catalog lineage flags every downstream dependency.', pause: 800, charsPerSec: 30 },
-        { text: 'The agent proposes a migration. You review and approve.', pause: 800, charsPerSec: 30 },
-        { text: 'Downtime: 0.', pause: 1000, charsPerSec: 30 },
+        { text: 'The agent branches the Lakebase database. Tests the migration in isolation.', class: 'agent', pause: 800, charsPerSec: 30 },
+        { text: 'Passes. Merges the branch. Instant restore if anything drifts.', class: 'agent', pause: 800, charsPerSec: 30 },
+        { text: 'You review and approve. Downtime: 0.', pause: 1000, charsPerSec: 30 },
       ], 30, 800);
     },
   },
