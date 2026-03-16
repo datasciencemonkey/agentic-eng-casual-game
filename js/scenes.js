@@ -2161,7 +2161,7 @@ export const scenes = {
           id: 'other-agents',
           title: 'Other Coding Agents',
           desc: 'Cursor, Windsurf, or any agent \u2014 governed by Unity Catalog + AI Gateway.',
-          url: 'https://datasciencemonkey.github.io/coding-agents-databricks-apps/',
+          url: 'https://docs.databricks.com/aws/en/ai-gateway/coding-agent-integration-beta',
         },
         {
           id: 'genie-spaces',
