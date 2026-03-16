@@ -124,6 +124,58 @@ html, body {
   font-weight: 600;
 }
 
+/* ---- Breadcrumb Progress ---- */
+
+#breadcrumb {
+  position: fixed;
+  top: 48px;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 32px;
+  pointer-events: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#breadcrumb.visible {
+  opacity: 1;
+}
+
+.crumb {
+  color: rgba(255, 255, 255, 0.2);
+  transition: color 0.5s ease, text-shadow 0.5s ease;
+  padding: 2px 4px;
+}
+
+.crumb.completed {
+  color: rgba(0, 229, 255, 0.5);
+}
+
+.crumb.active {
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+  font-weight: 600;
+}
+
+.crumb-arrow {
+  color: rgba(255, 255, 255, 0.15);
+  font-size: 0.65rem;
+  transition: color 0.5s ease;
+}
+
+.crumb-arrow.completed {
+  color: rgba(0, 229, 255, 0.35);
+}
+
 /* ---- Mute Toggle ---- */
 
 #mute-toggle {
@@ -221,6 +273,17 @@ html, body {
 .terminal-line.warning::before {
   color: var(--warning);
   content: '!';
+}
+
+.terminal-line.red-shade {
+  color: #ff5252;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.terminal-line.red-shade::before {
+  content: '';
+  margin-right: 0;
 }
 
 .terminal-line.human {
@@ -341,7 +404,7 @@ html, body {
   cursor: pointer;
   transition: all 0.3s ease;
   text-align: center;
-  min-width: 280px;
+  min-width: 340px;
 }
 
 .door:hover {
@@ -356,6 +419,7 @@ html, body {
   color: var(--accent);
   letter-spacing: 0.05em;
   margin-bottom: 12px;
+  white-space: nowrap;
 }
 
 .door-subtitle {
@@ -1417,6 +1481,53 @@ html, body {
   }
   .game-subtitle {
     font-size: 0.85rem;
+  }
+}
+
+/* ---- Agentic Options Grid ---- */
+
+.agentic-options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  width: 100%;
+  margin: 24px 0;
+}
+
+.agentic-option-card {
+  background: rgba(0, 229, 255, 0.05);
+  border: 2px solid rgba(0, 229, 255, 0.3);
+  border-radius: 8px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: block;
+}
+
+.agentic-option-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 25px rgba(0, 229, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.agentic-option-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 8px;
+  letter-spacing: 0.03em;
+}
+
+.agentic-option-desc {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  .agentic-options-grid {
+    grid-template-columns: 1fr;
   }
 }
 

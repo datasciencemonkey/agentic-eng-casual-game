@@ -668,7 +668,7 @@ export const scenes = {
     chapterTitle: 'The Build',
     lines: [
       { text: 'Requirements are "final."', pause: 800 },
-      { text: '(They never are.)', pause: 600 },
+      { text: '(They never are.)', class: 'red-shade', pause: 1500 },
     ],
     next: 'trad_building_intro',
     pause: 1500,
@@ -2008,49 +2008,16 @@ export const scenes = {
         { text: "But here's what the scorecard doesn't show:", pause: 1500, charsPerSec: 30 },
       ], 30, 1500);
 
-      // Build throughput comparison
-      const hidden = document.createElement('div');
-      hidden.className = 'hidden-scorecard';
+      // Build acceleration message
+      const block2 = document.createElement('div');
+      block2.className = 'terminal-block';
+      engine.sceneEl.appendChild(block2);
 
-      const throughputRows = [
-        {
-          label: 'Projects shipped this quarter',
-          trad: '1 (in 5 months)',
-          aug: '1 (in 3.5 days)',
-        },
-        {
-          label: 'The other 5 people?',
-          trad: '...',
-          aug: 'Running their own agent-assisted builds.',
-        },
-        {
-          label: 'Org throughput this quarter',
-          trad: '1 project/team',
-          aug: '6+ projects/team',
-        },
-        {
-          label: 'Backlog cleared?',
-          trad: 'No.',
-          aug: 'Shrinking fast.',
-        },
-      ];
-
-      const rowEls = [];
-      for (const r of throughputRows) {
-        const row = document.createElement('div');
-        row.className = 'scorecard-row';
-        row.innerHTML =
-          `<span class="label">${r.label}</span>` +
-          `<span class="trad-val">${r.trad}</span>` +
-          `<span class="aug-val">${r.aug}</span>`;
-        hidden.appendChild(row);
-        rowEls.push(row);
-      }
-
-      engine.sceneEl.appendChild(hidden);
-
-      // Stagger reveal rows
-      await staggerReveal(rowEls, 0.3);
+      await typeLines(block2, [
+        { text: 'Same team. Same quarter. Different throughput.', pause: 1200, charsPerSec: 30 },
+        { text: 'Traditional: 1 project shipped.', pause: 800, charsPerSec: 30 },
+        { text: 'Augmented: 6+ projects shipped. Same people. No new hires.', pause: 1200, charsPerSec: 30 },
+      ], 30, 800);
 
       // Pause 2 seconds
       await engine.wait(2000);
@@ -2075,7 +2042,7 @@ export const scenes = {
     async onEnter(engine) {
       const msg = document.createElement('div');
       msg.className = 'reveal-message';
-      msg.textContent = 'Nobody loses their job. The backlog loses its grip.';
+      msg.textContent = 'Same team. 6x the throughput. Faster to production.';
       engine.sceneEl.appendChild(msg);
 
       // Dramatic scale + fade entrance
@@ -2101,7 +2068,7 @@ export const scenes = {
     chapterTitle: 'The Truth',
     lines: null,
     choices: null,
-    next: 'epilogue_intro',
+    next: 'agentic_options',
     pause: 3000,
 
     async onEnter(engine) {
@@ -2179,6 +2146,100 @@ export const scenes = {
 
       // Stagger reveal
       await staggerReveal(rowEls, 0.3);
+    },
+  },
+
+  /* -------------------------------------------------------
+     Scene: Agentic Capital Options — "What if you had a choice?"
+     ------------------------------------------------------- */
+  agentic_options: {
+    id: 'agentic_options',
+    chapter: 3,
+    chapterTitle: 'The Truth',
+    lines: null,
+    choices: null,
+    next: null,
+
+    async onEnter(engine) {
+      // Type the intro question
+      await typeLines(engine.sceneEl, [
+        { text: 'What if you had a choice when deploying agentic capital?', pause: 1500, charsPerSec: 35 },
+      ], 35, 600);
+
+      // Build 4 option cards
+      const container = document.createElement('div');
+      container.className = 'agentic-options-grid';
+      engine.sceneEl.appendChild(container);
+
+      const options = [
+        {
+          id: 'genie-code',
+          title: 'Genie Code',
+          desc: 'Pipelines, dashboards, notebooks \u2014 native to Databricks.',
+          url: 'https://www.databricks.com/product/genie-code',
+        },
+        {
+          id: 'coda',
+          title: 'CoDA',
+          desc: 'Claude Code, Codex, Gemini on Databricks Apps \u2014 build and deploy applications.',
+          url: '#',
+        },
+        {
+          id: 'other-agents',
+          title: 'Other Coding Agents',
+          desc: 'Cursor, Windsurf, or any agent \u2014 governed by Unity Catalog + AI Gateway.',
+          url: '#',
+        },
+        {
+          id: 'genie-spaces',
+          title: 'Genie Spaces',
+          desc: 'Natural language SQL exploration \u2014 talk to your data.',
+          url: 'https://www.databricks.com/product/ai-bi',
+        },
+      ];
+
+      options.forEach(opt => {
+        const card = document.createElement('a');
+        card.className = 'agentic-option-card';
+        card.href = opt.url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+
+        const title = document.createElement('div');
+        title.className = 'agentic-option-title';
+        title.textContent = opt.title;
+        card.appendChild(title);
+
+        const desc = document.createElement('div');
+        desc.className = 'agentic-option-desc';
+        desc.textContent = opt.desc;
+        card.appendChild(desc);
+
+        container.appendChild(card);
+      });
+
+      // Stagger reveal the cards
+      const cards = container.querySelectorAll('.agentic-option-card');
+      gsap.set(cards, { opacity: 0, y: 20 });
+      await new Promise(r => {
+        gsap.to(cards, {
+          opacity: 1, y: 0, duration: 0.5, stagger: 0.15, ease: 'power2.out', onComplete: r
+        });
+      });
+
+      // Add a "Continue" button below
+      await engine.wait(2000);
+      const continueBtn = document.createElement('button');
+      continueBtn.className = 'choice-btn';
+      continueBtn.textContent = 'Continue \u2192';
+      continueBtn.style.marginTop = '24px';
+      engine.sceneEl.appendChild(continueBtn);
+      gsap.fromTo(continueBtn, { opacity: 0 }, { opacity: 1, duration: 0.5 });
+
+      continueBtn.addEventListener('click', () => {
+        engine.audio.playClick();
+        engine.loadScene('epilogue_intro');
+      });
     },
   },
 

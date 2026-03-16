@@ -162,6 +162,7 @@ class GameEngine {
 
     // Update HUD
     this.updateHUD(scene);
+    this.updateBreadcrumb(sceneId);
 
     // Set audio mood for this scene
     this.setAudioMood(sceneId);
@@ -269,6 +270,85 @@ class GameEngine {
   }
 
   /**
+   * Update the breadcrumb progress bar to reflect the current scene.
+   */
+  updateBreadcrumb(sceneId) {
+    const bc = document.getElementById('breadcrumb');
+    if (!bc) return;
+
+    const breadcrumbMap = {
+      'title_card': null,
+      'act1_opening': null,
+      'act1_scenario': null,
+      'act1_estimate': 'idea',
+      'act1_doors': 'idea',
+      'trad_scoping_intro': 'scope',
+      'trad_scoping_fasttrack': 'scope',
+      'trad_scoping_thorough': 'scope',
+      'trad_scoping_converge': 'scope',
+      'trad_building_intro': 'build',
+      'trad_building_inhouse': 'build',
+      'trad_building_thirdparty': 'build',
+      'trad_building_converge': 'build',
+      'trad_quality': 'review',
+      'trad_delivery': 'ship',
+      'trad_transition': 'ship',
+      'act1_doors_return': 'idea',
+      'aug_scoping_intro': 'scope',
+      'aug_scoping_catalog': 'scope',
+      'aug_scoping_choice': 'scope',
+      'aug_scoping_agentpick': 'scope',
+      'aug_scoping_specify': 'scope',
+      'aug_scoping_converge': 'scope',
+      'aug_building_intro': 'build',
+      'aug_building_flag': 'build',
+      'aug_building_stats': 'build',
+      'aug_quality_intro': 'review',
+      'aug_quality_review': 'review',
+      'aug_quality_stamp': 'review',
+      'aug_quality_uat': 'uat',
+      'aug_quality_tagline': 'uat',
+      'aug_delivery': 'ship',
+      'aug_transition': 'ship',
+      'reveal_pregap': 'prod',
+      'reveal_scorecard': 'prod',
+      'reveal_hidden': 'prod',
+      'reveal_message': 'prod',
+      'reveal_annotations': 'prod',
+      'agentic_options': 'prod',
+      'epilogue_intro': 'prod',
+      'epilogue_day30': 'prod',
+      'epilogue_close': 'prod',
+      'cta_screen': 'prod',
+    };
+
+    const step = breadcrumbMap[sceneId] || null;
+
+    if (!step) {
+      bc.classList.remove('visible');
+      return;
+    }
+    bc.classList.add('visible');
+
+    const steps = ['idea', 'scope', 'build', 'review', 'uat', 'ship', 'prod'];
+    const activeIdx = steps.indexOf(step);
+
+    const crumbs = bc.querySelectorAll('.crumb');
+    const arrows = bc.querySelectorAll('.crumb-arrow');
+
+    crumbs.forEach((crumb, i) => {
+      crumb.classList.remove('completed', 'active');
+      if (i < activeIdx) crumb.classList.add('completed');
+      else if (i === activeIdx) crumb.classList.add('active');
+    });
+
+    arrows.forEach((arrow, i) => {
+      arrow.classList.remove('completed');
+      if (i < activeIdx) arrow.classList.add('completed');
+    });
+  }
+
+  /**
    * Set the ambient audio mood based on the current scene.
    */
   setAudioMood(sceneId) {
@@ -311,6 +391,7 @@ class GameEngine {
       'reveal_hidden': 'reveal',
       'reveal_message': 'reveal',
       'reveal_annotations': 'reveal',
+      'agentic_options': 'epilogue',
       'epilogue_intro': 'epilogue',
       'epilogue_day30': 'epilogue',
       'epilogue_close': 'epilogue',
