@@ -124,6 +124,23 @@ class GameEngine {
       });
     }
 
+    // Wire navigation arrows
+    this._navArrows = document.getElementById('nav-arrows');
+    this._navPrev = document.getElementById('nav-prev');
+    this._navNext = document.getElementById('nav-next');
+    if (this._navPrev) {
+      this._navPrev.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.goBack();
+      });
+    }
+    if (this._navNext) {
+      this._navNext.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.skipForward();
+      });
+    }
+
     // Flush analytics and send engagement on page unload
     window.addEventListener('beforeunload', () => {
       this.analytics.updateEngagement({
@@ -167,6 +184,7 @@ class GameEngine {
     // Set audio mood for this scene
     this.setAudioMood(sceneId);
     this.updateOrb(sceneId);
+    this.updateNavArrows();
     this.updateDebugPanel();
 
     // Animate counters FIRST (before lines type, so context is visible)
@@ -337,9 +355,20 @@ class GameEngine {
     const arrows = bc.querySelectorAll('.crumb-arrow');
 
     crumbs.forEach((crumb, i) => {
+      const wasActive = crumb.classList.contains('active');
       crumb.classList.remove('completed', 'active');
-      if (i < activeIdx) crumb.classList.add('completed');
-      else if (i === activeIdx) crumb.classList.add('active');
+      if (i < activeIdx) {
+        crumb.classList.add('completed');
+      } else if (i === activeIdx) {
+        crumb.classList.add('active');
+        // Animate the newly active crumb with a slick pulse
+        if (!wasActive) {
+          gsap.fromTo(crumb,
+            { scale: 1.4, opacity: 0.5 },
+            { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)' }
+          );
+        }
+      }
     });
 
     arrows.forEach((arrow, i) => {
@@ -466,6 +495,54 @@ class GameEngine {
    */
   wait(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  /* ---- Navigation Arrows ---- */
+
+  /**
+   * Go back to the previous scene in history.
+   */
+  goBack() {
+    if (this.sceneHistory.length < 2) return;
+    // Remove current scene
+    this.sceneHistory.pop();
+    // Get the previous scene
+    const prevId = this.sceneHistory.pop(); // pop so loadScene will re-push it
+    this.loadScene(prevId);
+  }
+
+  /**
+   * Skip forward — if typing, skip it. Otherwise advance to next scene.
+   */
+  skipForward() {
+    if (this._typingActive) {
+      this._skipTyping = true;
+      return;
+    }
+    // Try to advance to the next scene
+    const scene = scenes[this.currentSceneId];
+    if (!scene) return;
+    if (scene.next) {
+      const nextId = typeof scene.next === 'function'
+        ? scene.next(this.gameState)
+        : scene.next;
+      if (nextId) this.loadScene(nextId);
+    }
+  }
+
+  /**
+   * Show/hide nav arrows and enable/disable based on scene state.
+   */
+  updateNavArrows() {
+    if (!this._navArrows) return;
+    // Hide on title card
+    if (this.currentSceneId === 'title_card') {
+      this._navArrows.classList.remove('visible');
+      return;
+    }
+    this._navArrows.classList.add('visible');
+    // Disable back if no history
+    this._navPrev.disabled = this.sceneHistory.length < 2;
   }
 
   /* ---- Guide Orb ---- */

@@ -135,12 +135,12 @@ html, body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  padding: 8px 32px;
+  gap: 4px;
+  padding: 12px 32px;
   pointer-events: none;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   opacity: 0;
   transition: opacity 0.5s ease;
@@ -151,29 +151,38 @@ html, body {
 }
 
 .crumb {
-  color: rgba(255, 255, 255, 0.2);
-  transition: color 0.5s ease, text-shadow 0.5s ease;
-  padding: 2px 4px;
+  color: rgba(255, 255, 255, 0.15);
+  transition: all 0.5s ease;
+  padding: 4px 8px;
+  border-radius: 4px;
 }
 
 .crumb.completed {
-  color: rgba(0, 229, 255, 0.5);
+  color: var(--accent);
+  opacity: 0.7;
+  background: rgba(0, 229, 255, 0.08);
 }
 
 .crumb.active {
-  color: var(--accent);
-  text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
-  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  text-shadow: none;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 4px;
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
 }
 
 .crumb-arrow {
-  color: rgba(255, 255, 255, 0.15);
-  font-size: 0.65rem;
-  transition: color 0.5s ease;
+  color: rgba(255, 255, 255, 0.1);
+  font-size: 0.75rem;
+  transition: all 0.5s ease;
 }
 
 .crumb-arrow.completed {
-  color: rgba(0, 229, 255, 0.35);
+  color: var(--accent);
+  opacity: 0.6;
+  text-shadow: 0 0 6px rgba(0, 229, 255, 0.3);
 }
 
 /* ---- Mute Toggle ---- */
@@ -1528,6 +1537,85 @@ html, body {
 @media (max-width: 768px) {
   .agentic-options-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Navigation Arrows ---- */
+
+#nav-arrows {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 24px;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#nav-arrows.visible {
+  opacity: 1;
+}
+
+#nav-prev,
+#nav-next {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 229, 255, 0.4);
+  background: rgba(10, 10, 15, 0.85);
+  color: var(--accent);
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 0;
+}
+
+#nav-prev:hover,
+#nav-next:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+  transform: scale(1.08);
+}
+
+#nav-prev:active,
+#nav-next:active {
+  transform: scale(0.95);
+}
+
+#nav-prev:disabled,
+#nav-next:disabled {
+  opacity: 0.2;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+
+@media (min-width: 1200px) and (min-height: 700px) {
+  #nav-prev,
+  #nav-next {
+    width: 64px;
+    height: 64px;
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-width: 768px) {
+  #nav-prev,
+  #nav-next {
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+  }
+
+  #nav-arrows {
+    gap: 16px;
   }
 }
 
