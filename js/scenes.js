@@ -222,14 +222,10 @@ export const scenes = {
     next: null,
 
     async onEnter(engine) {
-      const lineEl = document.createElement('div');
-      lineEl.className = 'terminal-line';
-      engine.sceneEl.appendChild(lineEl);
-      gsap.set(lineEl, { opacity: 1 });
-
-      await typewriter(lineEl, 'How long would this take your team today? Lock in your estimate.', 30);
-
-      await engine.wait(800);
+      // Type the question
+      await typeLines(engine.sceneEl, [
+        { text: 'How long would this take your team today? Lock in your estimate.', pause: 800, charsPerSec: 30 },
+      ], 30, 800);
 
       // Build estimate buttons in the choices container
       const estimates = [
