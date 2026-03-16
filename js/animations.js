@@ -187,6 +187,39 @@ export function staggerReveal(els, stagger = 0.15) {
 }
 
 /**
+ * Spawn ambient stardust particles — tiny dots that drift upward with CSS animations.
+ * Called once on boot; particles loop infinitely via CSS.
+ */
+export function spawnStardust(count = 25) {
+  const container = document.getElementById('stardust');
+  if (!container) return;
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'stardust-particle';
+
+    const size = 1 + Math.random() * 2;                    // 1–3px
+    const left = Math.random() * 100;                       // 0–100%
+    const duration = 12 + Math.random() * 13;               // 12–25s
+    const delay = Math.random() * 15;                       // 0–15s stagger
+    const opacity = 0.3 + Math.random() * 0.4;             // 0.3–0.7
+    const sway = -40 + Math.random() * 80;                  // -40 to +40px
+    const isCyan = Math.random() < 0.2;
+
+    p.style.width = `${size}px`;
+    p.style.height = `${size}px`;
+    p.style.left = `${left}%`;
+    p.style.animationDuration = `${duration}s`;
+    p.style.animationDelay = `${delay}s`;
+    p.style.setProperty('--dust-opacity', opacity);
+    p.style.setProperty('--dust-sway', `${sway}px`);
+    if (isCyan) p.style.background = '#00e5ff';
+
+    container.appendChild(p);
+  }
+}
+
+/**
  * Door reveal — two panels scale in from center with slight bounce.
  * Expects container to have two child elements (left door, right door).
  */

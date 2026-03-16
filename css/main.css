@@ -81,6 +81,33 @@ html, body {
   50%      { opacity: 1; }
 }
 
+/* ---- Stardust — ambient floating particles ---- */
+
+#stardust {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.stardust-particle {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  background: white;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: stardustFloat linear infinite;
+}
+
+@keyframes stardustFloat {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: var(--dust-opacity, 0.6); }
+  90%  { opacity: var(--dust-opacity, 0.6); }
+  100% { transform: translateY(-105vh) translateX(var(--dust-sway, 20px)); opacity: 0; }
+}
+
 /* ---- HUD ---- */
 
 #hud {
@@ -1692,6 +1719,86 @@ html, body {
   #nav-arrows {
     gap: 16px;
   }
+}
+
+/* ---- Consent Banner ---- */
+
+#consent-banner {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 30;
+  max-width: 380px;
+  background: rgba(10, 14, 20, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: opacity 0.6s ease;
+  line-height: 1.4;
+}
+
+#consent-banner.consent-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#consent-optout {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+#consent-optout:hover {
+  color: #fff;
+}
+
+/* ---- 5-Star Rating ---- */
+
+.rating-block {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.rating-label {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+
+.rating-stars {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.star {
+  font-size: 1.6rem;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.3);
+  transition: color 0.2s ease, transform 0.15s ease;
+  user-select: none;
+}
+
+.star.filled {
+  color: var(--accent);
+}
+
+.star.locked {
+  cursor: default;
 }
 
 /* ---- Print: hide everything ---- */

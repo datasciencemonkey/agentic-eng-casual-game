@@ -8,9 +8,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, HTMLResponse
 
 try:
-    from backend.database import init_db, get_db
+    from backend.database import init_db, get_pool, close_db
 except ImportError:
-    from database import init_db, get_db
+    from database import init_db, get_pool, close_db
 
 _PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -27,6 +27,10 @@ app.add_middleware(
 async def startup():
     await init_db()
 
+@app.on_event("shutdown")
+async def shutdown():
+    await close_db()
+
 
 # ---- API Routes ----
 
@@ -35,16 +39,13 @@ async def create_session(request: Request):
     body = await request.json()
     session_id = str(uuid.uuid4())
     ip = request.client.host if request.client else "unknown"
-    db = await get_db()
-    try:
-        await db.execute(
-            "INSERT INTO sessions (session_id, ip_address, user_agent, referrer, account_tag, industry_tag) VALUES (?, ?, ?, ?, ?, ?)",
+    pool = await get_pool()
+    async with pool.connection() as conn:
+        await conn.execute(
+            "INSERT INTO sessions (session_id, ip_address, user_agent, referrer, account_tag, industry_tag) VALUES (%s, %s, %s, %s, %s, %s)",
             (session_id, ip, body.get("user_agent", ""), body.get("referrer", ""),
              body.get("account_tag"), body.get("industry_tag"))
         )
-        await db.commit()
-    finally:
-        await db.close()
     return {"session_id": session_id}
 
 
@@ -52,16 +53,13 @@ async def create_session(request: Request):
 async def track_event(request: Request):
     body = await request.json()
     event_id = str(uuid.uuid4())
-    db = await get_db()
-    try:
-        await db.execute(
-            "INSERT INTO events (event_id, session_id, event_type, event_data) VALUES (?, ?, ?, ?)",
+    pool = await get_pool()
+    async with pool.connection() as conn:
+        await conn.execute(
+            "INSERT INTO events (event_id, session_id, event_type, event_data) VALUES (%s, %s, %s, %s)",
             (event_id, body.get("session_id"), body.get("event_type"),
              json.dumps(body.get("event_data", {})))
         )
-        await db.commit()
-    finally:
-        await db.close()
     return {"status": "ok"}
 
 
@@ -69,62 +67,74 @@ async def track_event(request: Request):
 async def update_engagement(request: Request):
     body = await request.json()
     session_id = body.get("session_id")
-    db = await get_db()
-    try:
-        await db.execute("""
-            INSERT INTO engagement (session_id, total_time_seconds, paths_completed, replay_count, reached_reveal, clicked_cta)
-            VALUES (?, ?, ?, ?, ?, ?)
+    pool = await get_pool()
+    async with pool.connection() as conn:
+        await conn.execute("""
+            INSERT INTO engagement (session_id, total_time_seconds, paths_completed, replay_count, reached_reveal, clicked_cta, rating)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT(session_id) DO UPDATE SET
                 total_time_seconds = excluded.total_time_seconds,
                 paths_completed = excluded.paths_completed,
                 replay_count = excluded.replay_count,
                 reached_reveal = excluded.reached_reveal,
                 clicked_cta = excluded.clicked_cta,
-                updated_at = datetime('now')
+                rating = COALESCE(excluded.rating, engagement.rating),
+                updated_at = now()
         """, (
             session_id,
             body.get("total_time_seconds", 0),
             json.dumps(body.get("paths_completed", [])),
             body.get("replay_count", 0),
-            1 if body.get("reached_reveal") else 0,
-            body.get("clicked_cta")
+            body.get("reached_reveal", False),
+            body.get("clicked_cta"),
+            body.get("rating")
         ))
-        await db.commit()
-    finally:
-        await db.close()
     return {"status": "ok"}
 
 
 @app.get("/api/stats")
 async def get_stats():
-    db = await get_db()
-    try:
-        db.row_factory = lambda cursor, row: dict(
-            zip([col[0] for col in cursor.description], row)
-        )
-        total_sessions = await db.execute_fetchall("SELECT COUNT(*) as count FROM sessions")
-        total_events = await db.execute_fetchall("SELECT COUNT(*) as count FROM events")
-        event_types = await db.execute_fetchall(
+    pool = await get_pool()
+    async with pool.connection() as conn:
+        cur = await conn.execute("SELECT COUNT(*) FROM sessions")
+        total_sessions = (await cur.fetchone())[0]
+
+        cur = await conn.execute("SELECT COUNT(*) FROM events")
+        total_events = (await cur.fetchone())[0]
+
+        cur = await conn.execute(
             "SELECT event_type, COUNT(*) as count FROM events GROUP BY event_type ORDER BY count DESC"
         )
-        recent_sessions = await db.execute_fetchall(
+        event_types = [{"event_type": r[0], "count": r[1]} for r in await cur.fetchall()]
+
+        cur = await conn.execute(
             "SELECT session_id, started_at, account_tag, industry_tag FROM sessions ORDER BY started_at DESC LIMIT 10"
         )
-        engagement_stats = await db.execute_fetchall("""
-            SELECT COUNT(*) as total, SUM(reached_reveal) as reached_reveal,
+        recent_sessions = [
+            {"session_id": r[0], "started_at": r[1].isoformat() if r[1] else None, "account_tag": r[2], "industry_tag": r[3]}
+            for r in await cur.fetchall()
+        ]
+
+        cur = await conn.execute("""
+            SELECT COUNT(*) as total,
+                   SUM(CASE WHEN reached_reveal THEN 1 ELSE 0 END) as reached_reveal,
                    AVG(total_time_seconds) as avg_time,
                    SUM(CASE WHEN clicked_cta IS NOT NULL THEN 1 ELSE 0 END) as clicked_cta
             FROM engagement
         """)
+        row = await cur.fetchone()
+        engagement = {
+            "total": row[0], "reached_reveal": row[1],
+            "avg_time": float(row[2]) if row[2] else None, "clicked_cta": row[3]
+        }
+
         return {
-            "total_sessions": total_sessions[0]["count"] if total_sessions else 0,
-            "total_events": total_events[0]["count"] if total_events else 0,
+            "total_sessions": total_sessions or 0,
+            "total_events": total_events or 0,
             "event_types": event_types,
             "recent_sessions": recent_sessions,
-            "engagement": engagement_stats[0] if engagement_stats else {},
+            "engagement": engagement,
         }
-    finally:
-        await db.close()
 
 
 # ---- Static Files (catch-all, must be last) ----

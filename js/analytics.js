@@ -88,6 +88,8 @@ export class Analytics {
 
   destroy() {
     if (this.flushInterval) clearInterval(this.flushInterval);
-    this.flush();  // final flush
+    this.flushInterval = null;
+    this.flush();  // final flush while sessionId still valid
+    this.sessionId = null;
   }
 }

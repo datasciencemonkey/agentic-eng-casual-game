@@ -2278,7 +2278,7 @@ export const scenes = {
   },
 
   /* -------------------------------------------------------
-     Epilogue — Close ("Development isn't a simulation.")
+     Epilogue — Close ("Same seven steps…")
      ------------------------------------------------------- */
   epilogue_close: {
     id: 'epilogue_close',
@@ -2295,13 +2295,13 @@ export const scenes = {
       engine.sceneEl.appendChild(container);
 
       await typeLines(container, [
-        { text: 'Development isn\'t a simulation.', pause: 1500, charsPerSec: 20 },
+        { text: 'Same seven steps. Same quality gates. Same human in charge.', pause: 1500, charsPerSec: 20 },
       ], 20, 0);
 
       await engine.wait(1500);
 
       await typeLines(container, [
-        { text: 'But your delivery timeline might be.', pause: 0, charsPerSec: 20 },
+        { text: 'Agentic teams just get there first.', pause: 0, charsPerSec: 20 },
       ], 20, 0);
     },
   },
@@ -2323,6 +2323,69 @@ export const scenes = {
       const container = document.createElement('div');
       container.className = 'cta-container';
       engine.sceneEl.appendChild(container);
+
+      // 5-Star Rating Widget
+      const ratingBlock = document.createElement('div');
+      ratingBlock.className = 'rating-block';
+
+      const ratingLabel = document.createElement('div');
+      ratingLabel.className = 'rating-label';
+      ratingLabel.textContent = 'How was this experience?';
+      ratingBlock.appendChild(ratingLabel);
+
+      const starsRow = document.createElement('div');
+      starsRow.className = 'rating-stars';
+      let ratingLocked = false;
+
+      for (let i = 1; i <= 5; i++) {
+        const star = document.createElement('span');
+        star.className = 'star';
+        star.dataset.value = i;
+        star.textContent = '\u2606';  // hollow star
+
+        star.addEventListener('mouseenter', () => {
+          if (ratingLocked) return;
+          starsRow.querySelectorAll('.star').forEach(s => {
+            const v = parseInt(s.dataset.value);
+            s.textContent = v <= i ? '\u2605' : '\u2606';
+            s.classList.toggle('filled', v <= i);
+          });
+        });
+
+        star.addEventListener('click', () => {
+          if (ratingLocked) return;
+          ratingLocked = true;
+          engine.gameState.rating = i;
+          engine.trackEvent('rating_given', { rating: i });
+
+          starsRow.querySelectorAll('.star').forEach(s => {
+            const v = parseInt(s.dataset.value);
+            s.textContent = v <= i ? '\u2605' : '\u2606';
+            s.classList.toggle('filled', v <= i);
+            s.classList.add('locked');
+          });
+
+          // Brief pulse on selected stars
+          starsRow.querySelectorAll('.star.filled').forEach(s => {
+            gsap.fromTo(s, { scale: 1.3 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' });
+          });
+
+          ratingLabel.textContent = 'Thanks!';
+        });
+
+        starsRow.appendChild(star);
+      }
+
+      starsRow.addEventListener('mouseleave', () => {
+        if (ratingLocked) return;
+        starsRow.querySelectorAll('.star').forEach(s => {
+          s.textContent = '\u2606';
+          s.classList.remove('filled');
+        });
+      });
+
+      ratingBlock.appendChild(starsRow);
+      container.appendChild(ratingBlock);
 
       // Header
       const header = document.createElement('div');

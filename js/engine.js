@@ -12,6 +12,7 @@ import {
   screenShift,
   doorReveal,
   staggerReveal,
+  spawnStardust,
 } from './animations.js';
 
 import { scenes } from './scenes.js';
@@ -102,7 +103,34 @@ class GameEngine {
    * Boot the experience.
    */
   async start() {
-    await this.analytics.startSession(this.accountTag, this.industryTag);
+    const optedOut = localStorage.getItem('analytics_optout') === '1';
+    const banner = document.getElementById('consent-banner');
+    const optoutBtn = document.getElementById('consent-optout');
+
+    if (optedOut) {
+      // User previously opted out — no analytics, no banner
+      if (banner) banner.classList.add('consent-hidden');
+    } else {
+      // Start analytics session
+      await this.analytics.startSession(this.accountTag, this.industryTag);
+
+      // Show banner, auto-dismiss after 10s
+      if (banner) {
+        this._bannerTimeout = setTimeout(() => {
+          banner.classList.add('consent-hidden');
+        }, 10000);
+      }
+
+      // Wire opt-out button
+      if (optoutBtn) {
+        optoutBtn.addEventListener('click', () => {
+          localStorage.setItem('analytics_optout', '1');
+          this.analytics.destroy();
+          if (banner) banner.classList.add('consent-hidden');
+          if (this._bannerTimeout) clearTimeout(this._bannerTimeout);
+        });
+      }
+    }
 
     if (this.debugMode) {
       this.showDebugPanel();
@@ -150,9 +178,13 @@ class GameEngine {
         replay_count: this.gameState.replayCount || 0,
         reached_reveal: this.gameState.pathsCompleted.length > 0,
         clicked_cta: this.gameState.clickedCta || null,
+        rating: this.gameState.rating || null,
       });
       this.analytics.destroy();
     });
+
+    // Ambient stardust particles
+    spawnStardust();
 
     await this.loadScene('title_card');
   }
