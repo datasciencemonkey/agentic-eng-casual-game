@@ -2322,13 +2322,13 @@ export const scenes = {
         {
           command: 'see-it-live',
           description: 'Watch the full build, uncut.',
-          href: '#',
+          href: 'https://youtu.be/jyqxLer-Nz0',
           trackId: 'see-it-live',
         },
         {
           command: 'try-it-yourself',
           description: 'Run this scenario in a Databricks workspace.',
-          href: '#',
+          href: 'https://datasciencemonkey.github.io/coding-agents-databricks-apps/',
           trackId: 'try-it-yourself',
         },
         {
