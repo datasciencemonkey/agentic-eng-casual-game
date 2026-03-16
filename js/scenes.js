@@ -2155,13 +2155,13 @@ export const scenes = {
           id: 'coda',
           title: 'CoDA',
           desc: 'Claude Code, Codex, Gemini on Databricks Apps \u2014 build and deploy applications.',
-          url: '#',
+          url: 'https://datasciencemonkey.github.io/coding-agents-databricks-apps/',
         },
         {
           id: 'other-agents',
           title: 'Other Coding Agents',
           desc: 'Cursor, Windsurf, or any agent \u2014 governed by Unity Catalog + AI Gateway.',
-          url: '#',
+          url: 'https://datasciencemonkey.github.io/coding-agents-databricks-apps/',
         },
         {
           id: 'genie-spaces',
