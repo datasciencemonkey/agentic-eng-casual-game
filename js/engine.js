@@ -367,23 +367,20 @@ class GameEngine {
       else if (idx === activeIdx) el.classList.add('active');
     });
 
-    // Animate the progress bar and marker
-    // The ladder goes from bottom (0%) to top (100%)
-    // Each step is at (index / totalSteps * 100)%
+    // Animate the progress bar and marker (horizontal: left 0% to 100%)
     const progressPct = (activeIdx / totalSteps) * 100;
 
     const progressEl = ladder.querySelector('.ladder-progress');
     const markerEl = ladder.querySelector('.ladder-marker');
 
-    // Use GSAP for smooth climbing animation
     gsap.to(progressEl, {
-      height: progressPct + '%',
+      width: progressPct + '%',
       duration: 1.0,
       ease: 'power2.inOut',
     });
 
     gsap.to(markerEl, {
-      bottom: progressPct + '%',
+      left: progressPct + '%',
       duration: 1.0,
       ease: 'power2.inOut',
       onComplete: () => {

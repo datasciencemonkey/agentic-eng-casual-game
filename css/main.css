@@ -124,64 +124,64 @@ html, body {
   font-weight: 600;
 }
 
-/* ---- Vertical Ladder (left side) ---- */
+/* ---- Horizontal Progress Bar (bottom) ---- */
 
 #ladder {
   position: fixed;
-  left: 24px;
-  top: 50%;
-  transform: translateY(-50%);
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 10;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   gap: 0;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.5s ease;
-  width: 60px;
+  width: auto;
+  max-width: 90vw;
 }
 
 #ladder.visible {
   opacity: 1;
 }
 
-/* The vertical track line */
+/* The horizontal track line */
 .ladder-track {
   position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  width: 100%;
   background: rgba(255, 255, 255, 0.08);
-  transform: translateX(-50%);
+  transform: translateY(-50%);
 }
 
-/* The progress fill — grows upward from bottom */
+/* The progress fill — grows rightward from left */
 .ladder-progress {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 2px;
-  height: 0%;
+  top: 50%;
+  left: 0;
+  height: 2px;
+  width: 0%;
   background: var(--accent);
-  transform: translateX(-50%);
-  transition: height 1s ease;
+  transform: translateY(-50%);
   box-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
 }
 
-/* The glowing climbing marker */
+/* The glowing marker */
 .ladder-marker {
   position: absolute;
-  left: 50%;
-  bottom: 0%;
+  top: 50%;
+  left: 0%;
   width: 12px;
   height: 12px;
   border-radius: 50%;
   background: var(--accent);
-  transform: translate(-50%, 50%);
+  transform: translate(-50%, -50%);
   box-shadow: 0 0 15px rgba(0, 229, 255, 0.6), 0 0 30px rgba(0, 229, 255, 0.3);
-  transition: bottom 1s ease;
   z-index: 2;
 }
 
@@ -189,27 +189,29 @@ html, body {
 .ladder-step {
   position: relative;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.15);
-  padding: 12px 0;
+  padding: 16px 14px;
   text-align: center;
-  width: 100%;
   transition: all 0.5s ease;
   z-index: 1;
+  white-space: nowrap;
 }
 
 .ladder-step.completed {
   color: var(--accent);
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .ladder-step.active {
   color: #fff;
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+  background: rgba(0, 229, 255, 0.12);
+  border-radius: 4px;
 }
 
 /* Celebration burst container */
@@ -272,7 +274,7 @@ html, body {
   z-index: 5;
   max-width: 800px;
   width: 100%;
-  padding: 60px 32px 32px 100px;
+  padding: 60px 32px 80px 32px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -1187,15 +1189,14 @@ html, body {
   }
 
   #ladder {
-    left: 32px;
-    width: 70px;
+    bottom: 20px;
   }
   .ladder-step {
-    font-size: 0.75rem;
-    padding: 14px 0;
+    font-size: 0.8rem;
+    padding: 16px 18px;
   }
   .ladder-step.active {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
   }
   .ladder-marker {
     width: 14px;
@@ -1278,12 +1279,11 @@ html, body {
   }
 
   #ladder {
-    left: 8px;
-    width: 40px;
+    bottom: 8px;
   }
   .ladder-step {
     font-size: 0.5rem;
-    padding: 8px 0;
+    padding: 10px 6px;
   }
   .ladder-marker {
     width: 8px;
