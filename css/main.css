@@ -279,9 +279,9 @@ html, body {
   font-size: 1.2rem;
   line-height: 1.8;
   color: var(--text);
-  min-height: 300px;
+  min-height: 200px;
   overflow-y: auto;
-  max-height: calc(100vh - 80px);
+  max-height: calc(100vh - 100px);
   scrollbar-width: thin;
 }
 
@@ -291,11 +291,13 @@ html, body {
   background: rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(0, 229, 255, 0.3);
   border-radius: 6px;
-  padding: 24px 28px;
+  padding: 16px 20px;
   width: 100%;
-  margin: 16px 0;
+  margin: 8px 0;
   overflow-y: auto;
   overflow-x: hidden;
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
 
 /* ---- Terminal Lines ---- */
@@ -468,12 +470,13 @@ html, body {
 }
 
 .door-title {
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   font-weight: 600;
   color: var(--accent);
   letter-spacing: 0.05em;
   margin-bottom: 12px;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: keep-all;
 }
 
 .door-subtitle {

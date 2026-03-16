@@ -177,6 +177,8 @@ class GameEngine {
     this.sceneHistory.push(sceneId);
     this.sceneEl.innerHTML = '';
     this.choicesEl.innerHTML = '';
+    // Reset font scaling from previous scene
+    this.sceneEl.style.fontSize = '';
 
     // Update HUD
     this.updateHUD(scene);

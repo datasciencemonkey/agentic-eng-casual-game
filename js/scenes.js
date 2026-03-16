@@ -1686,46 +1686,23 @@ export const scenes = {
       engine.sceneEl.appendChild(block);
 
       await typeLines(block, [
-        { text: 'It ships. All of it.', pause: 800, charsPerSec: 30 },
-        { text: 'Dashboard loads in 800ms.', pause: 600, charsPerSec: 35 },
-        { text: 'All six features. Plus two the business user added in UAT.', pause: 800, charsPerSec: 35 },
-      ], 35, 600);
+        { text: 'It ships. All of it.', pause: 600, charsPerSec: 35 },
+        { text: 'Dashboard loads in 800ms. All six features — plus two from UAT.', pause: 600, charsPerSec: 40 },
+        { text: 'Lakehouse insights reverse ETL\'d into Lakebase. Sub-ms lookups at scale.', class: 'agent', pause: 600, charsPerSec: 40 },
+        { text: 'Agents branch and checkpoint databases — safe rollbacks, instant restore.', class: 'agent', pause: 600, charsPerSec: 40 },
+        { text: 'MLflow traced every action. AI Gateway tracked every token: $47.', class: 'agent', pause: 600, charsPerSec: 40 },
+        { text: 'Unity Catalog logged every data access. Databricks Apps handled auth and SSL.', class: 'agent', pause: 600, charsPerSec: 40 },
+      ], 40, 500);
 
       const block2 = document.createElement('div');
       block2.className = 'terminal-block';
       engine.sceneEl.appendChild(block2);
 
       await typeLines(block2, [
-        { text: 'Insights generated in the lakehouse. Reverse ETL\'d into Lakebase.', class: 'agent', pause: 600, charsPerSec: 35 },
-        { text: 'Sub-millisecond lookups. Scales to millions of concurrent users.', class: 'agent', pause: 600, charsPerSec: 35 },
-        { text: 'Agents branch and checkpoint databases on Lakebase — safe rollbacks, instant restore.', class: 'agent', pause: 800, charsPerSec: 35 },
-      ], 35, 600);
-
-      const block3a = document.createElement('div');
-      block3a.className = 'terminal-block';
-      engine.sceneEl.appendChild(block3a);
-
-      await typeLines(block3a, [
-        { text: 'MLflow traced every agent action.', class: 'agent', pause: 600, charsPerSec: 35 },
-        { text: 'AI Gateway tracked every token: $47.', class: 'agent', pause: 600, charsPerSec: 35 },
-        { text: 'Unity Catalog logged every data access.', class: 'agent', pause: 600, charsPerSec: 35 },
-        { text: 'Databricks Apps handled auth, hosting, and SSL.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'Pipelines, dashboards, notebooks? That\'s Genie Code — native to Databricks.', class: 'agent', pause: 800, charsPerSec: 35 },
-        { text: 'Full applications on Databricks Apps? That\'s CoDA — any coding agent, governed.', class: 'agent', pause: 800, charsPerSec: 35 },
-      ], 35, 600);
-
-      const block3 = document.createElement('div');
-      block3.className = 'terminal-block';
-      engine.sceneEl.appendChild(block3);
-
-      await typeLines(block3, [
-        { text: 'The CEO asks: "How did this take one day?"', pause: 800, charsPerSec: 30 },
-        { text: 'You open the MLflow experiment.', pause: 600, charsPerSec: 30 },
-        { text: 'You show her every decision, every review, every cost.', pause: 600, charsPerSec: 30 },
-        { text: 'She can audit the entire build in 20 minutes.', pause: 1000, charsPerSec: 30 },
-        { text: '', pause: 400 },
-        { text: 'You have a very good answer.', pause: 1000, charsPerSec: 25 },
-      ], 30, 600);
+        { text: 'The CEO asks: "How did this take one day?"', pause: 600, charsPerSec: 35 },
+        { text: 'You open the MLflow experiment. Every decision, every review, every cost.', pause: 600, charsPerSec: 40 },
+        { text: 'You have a very good answer.', pause: 800, charsPerSec: 25 },
+      ], 35, 500);
     },
   },
 
