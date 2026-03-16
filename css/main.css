@@ -147,34 +147,32 @@ html, body {
   opacity: 1;
 }
 
-/* The horizontal track line */
+/* The horizontal track line — sits at top of container */
 .ladder-track {
   position: absolute;
-  top: 50%;
+  top: 6px;
   left: 0;
   right: 0;
   height: 2px;
   width: 100%;
   background: rgba(255, 255, 255, 0.08);
-  transform: translateY(-50%);
 }
 
-/* The progress fill — grows rightward from left */
+/* The progress fill — grows rightward */
 .ladder-progress {
   position: absolute;
-  top: 50%;
+  top: 6px;
   left: 0;
   height: 2px;
   width: 0%;
   background: var(--accent);
-  transform: translateY(-50%);
   box-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
 }
 
-/* The glowing marker */
+/* The glowing marker — on the line */
 .ladder-marker {
   position: absolute;
-  top: 50%;
+  top: 6px;
   left: 0%;
   width: 12px;
   height: 12px;
@@ -185,7 +183,7 @@ html, body {
   z-index: 2;
 }
 
-/* Individual step labels */
+/* Step labels — below the line */
 .ladder-step {
   position: relative;
   font-family: 'JetBrains Mono', monospace;
@@ -193,7 +191,7 @@ html, body {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.15);
-  padding: 16px 14px;
+  padding: 18px 14px 4px;
   text-align: center;
   transition: all 0.5s ease;
   z-index: 1;
@@ -210,8 +208,6 @@ html, body {
   font-weight: 700;
   font-size: 0.8rem;
   text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
-  background: rgba(0, 229, 255, 0.12);
-  border-radius: 4px;
 }
 
 /* Celebration burst container */
