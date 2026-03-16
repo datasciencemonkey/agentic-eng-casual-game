@@ -327,7 +327,7 @@ class GameEngine {
       'aug_quality_stamp': 'review',
       'aug_quality_uat': 'uat',
       'aug_quality_tagline': 'uat',
-      'aug_delivery': 'ship',
+      'aug_delivery': 'uat',
       'aug_transition': 'ship',
       'reveal_pregap': 'prod',
       'reveal_scorecard': 'prod',
@@ -354,7 +354,7 @@ class GameEngine {
       this._celebrationFired = false;
     }
 
-    const steps = ['idea', 'scope', 'build', 'review', 'uat', 'ship', 'prod'];
+    const steps = ['idea', 'scope', 'build', 'review', 'ship', 'uat', 'prod'];
     const activeIdx = steps.indexOf(step);
     const totalSteps = steps.length - 1; // 6 intervals for 7 steps
 
