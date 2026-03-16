@@ -2400,7 +2400,7 @@ export const scenes = {
       } else {
         replay.innerHTML =
           'Different choices. Same structural constraints. ' +
-          'The bottleneck was never the decisions. It was the architecture.';
+          'The bottleneck was never the intent. It was always execution. But not anymore!';
       }
 
       // Replay link handler
