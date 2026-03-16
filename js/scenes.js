@@ -2041,8 +2041,7 @@ export const scenes = {
     chapterTitle: 'The Truth',
     lines: null,
     choices: null,
-    next: 'agentic_options',
-    pause: 3000,
+    next: null,
 
     async onEnter(engine) {
       const gs = engine.gameState;
@@ -2119,6 +2118,21 @@ export const scenes = {
 
       // Stagger reveal
       await staggerReveal(rowEls, 0.3);
+
+      // Continue button
+      await engine.wait(1000);
+      const continueBtn = document.createElement('button');
+      continueBtn.className = 'choice-btn';
+      continueBtn.textContent = 'Continue \u2192';
+      continueBtn.style.marginTop = '24px';
+      continueBtn.style.alignSelf = 'center';
+      engine.sceneEl.appendChild(continueBtn);
+      gsap.fromTo(continueBtn, { opacity: 0 }, { opacity: 1, duration: 0.5 });
+
+      continueBtn.addEventListener('click', () => {
+        engine.audio.playClick();
+        engine.loadScene('agentic_options');
+      });
     },
   },
 
