@@ -18,21 +18,19 @@
       <div id="progress"></div>
       <div id="counters"></div>
     </div>
-    <div id="breadcrumb">
-      <span class="crumb" data-step="idea">Idea</span>
-      <span class="crumb-arrow">&rarr;</span>
-      <span class="crumb" data-step="scope">Scope</span>
-      <span class="crumb-arrow">&rarr;</span>
-      <span class="crumb" data-step="build">Build</span>
-      <span class="crumb-arrow">&rarr;</span>
-      <span class="crumb" data-step="review">Review</span>
-      <span class="crumb-arrow">&rarr;</span>
-      <span class="crumb" data-step="uat">UAT</span>
-      <span class="crumb-arrow">&rarr;</span>
-      <span class="crumb" data-step="ship">Ship</span>
-      <span class="crumb-arrow">&rarr;</span>
-      <span class="crumb" data-step="prod">Prod</span>
+    <div id="ladder">
+      <div class="ladder-track"></div>
+      <div class="ladder-progress"></div>
+      <div class="ladder-marker"></div>
+      <div class="ladder-step" data-step="prod" data-index="6">Prod</div>
+      <div class="ladder-step" data-step="ship" data-index="5">Ship</div>
+      <div class="ladder-step" data-step="uat" data-index="4">UAT</div>
+      <div class="ladder-step" data-step="review" data-index="3">Review</div>
+      <div class="ladder-step" data-step="build" data-index="2">Build</div>
+      <div class="ladder-step" data-step="scope" data-index="1">Scope</div>
+      <div class="ladder-step" data-step="idea" data-index="0">Idea</div>
     </div>
+    <div id="celebration" class="hidden"></div>
     <button id="mute-toggle" title="Toggle audio">&#x1F507;</button>
     <div id="scene"></div>
     <div id="choices"></div>

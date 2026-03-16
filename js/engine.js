@@ -43,6 +43,7 @@ class GameEngine {
       accountTag: this.accountTag,
     };
     this.sceneHistory = [];
+    this._celebrationFired = false;
 
     // Analytics
     this.analytics = new Analytics();
@@ -288,11 +289,11 @@ class GameEngine {
   }
 
   /**
-   * Update the breadcrumb progress bar to reflect the current scene.
+   * Update the vertical ladder to reflect the current scene.
    */
   updateBreadcrumb(sceneId) {
-    const bc = document.getElementById('breadcrumb');
-    if (!bc) return;
+    const ladder = document.getElementById('ladder');
+    if (!ladder) return;
 
     const breadcrumbMap = {
       'title_card': null,
@@ -343,38 +344,124 @@ class GameEngine {
     const step = breadcrumbMap[sceneId] || null;
 
     if (!step) {
-      bc.classList.remove('visible');
+      ladder.classList.remove('visible');
       return;
     }
-    bc.classList.add('visible');
+    ladder.classList.add('visible');
+
+    // Reset celebration flag when returning to idea
+    if (step === 'idea') {
+      this._celebrationFired = false;
+    }
 
     const steps = ['idea', 'scope', 'build', 'review', 'uat', 'ship', 'prod'];
     const activeIdx = steps.indexOf(step);
+    const totalSteps = steps.length - 1; // 6 intervals for 7 steps
 
-    const crumbs = bc.querySelectorAll('.crumb');
-    const arrows = bc.querySelectorAll('.crumb-arrow');
+    // Update step labels
+    const stepEls = ladder.querySelectorAll('.ladder-step');
+    stepEls.forEach((el) => {
+      const idx = parseInt(el.dataset.index);
+      el.classList.remove('completed', 'active');
+      if (idx < activeIdx) el.classList.add('completed');
+      else if (idx === activeIdx) el.classList.add('active');
+    });
 
-    crumbs.forEach((crumb, i) => {
-      const wasActive = crumb.classList.contains('active');
-      crumb.classList.remove('completed', 'active');
-      if (i < activeIdx) {
-        crumb.classList.add('completed');
-      } else if (i === activeIdx) {
-        crumb.classList.add('active');
-        // Animate the newly active crumb with a slick pulse
-        if (!wasActive) {
-          gsap.fromTo(crumb,
-            { scale: 1.4, opacity: 0.5 },
-            { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)' }
-          );
+    // Animate the progress bar and marker
+    // The ladder goes from bottom (0%) to top (100%)
+    // Each step is at (index / totalSteps * 100)%
+    const progressPct = (activeIdx / totalSteps) * 100;
+
+    const progressEl = ladder.querySelector('.ladder-progress');
+    const markerEl = ladder.querySelector('.ladder-marker');
+
+    // Use GSAP for smooth climbing animation
+    gsap.to(progressEl, {
+      height: progressPct + '%',
+      duration: 1.0,
+      ease: 'power2.inOut',
+    });
+
+    gsap.to(markerEl, {
+      bottom: progressPct + '%',
+      duration: 1.0,
+      ease: 'power2.inOut',
+      onComplete: () => {
+        // Pulse the marker on arrival
+        gsap.fromTo(markerEl,
+          { scale: 1.8, boxShadow: '0 0 25px rgba(0, 229, 255, 0.8)' },
+          { scale: 1, boxShadow: '0 0 15px rgba(0, 229, 255, 0.6)', duration: 0.5, ease: 'back.out(2)' }
+        );
+
+        // If we reached Prod, fire the celebration!
+        if (step === 'prod' && !this._celebrationFired) {
+          this._celebrationFired = true;
+          this.fireCelebration();
         }
       }
     });
+  }
 
-    arrows.forEach((arrow, i) => {
-      arrow.classList.remove('completed');
-      if (i < activeIdx) arrow.classList.add('completed');
-    });
+  /**
+   * Fire a celebration burst of particles from the Prod step.
+   */
+  fireCelebration() {
+    const container = document.getElementById('celebration');
+    if (!container) return;
+    container.classList.remove('hidden');
+
+    const colors = ['#00e5ff', '#4caf50', '#ff9800', '#ffffff', '#7c4dff', '#00e676'];
+    const particleCount = 60;
+
+    // Get the position of the "Prod" step for burst origin
+    const prodStep = document.querySelector('.ladder-step[data-step="prod"]');
+    const rect = prodStep ? prodStep.getBoundingClientRect() : { left: 60, top: window.innerHeight * 0.2, width: 60, height: 20 };
+    const originX = rect.left + rect.width / 2;
+    const originY = rect.top + rect.height / 2;
+
+    for (let i = 0; i < particleCount; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'confetti-particle';
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = 4 + Math.random() * 8;
+      const isSquare = Math.random() > 0.5;
+
+      particle.style.cssText = `
+        left: ${originX}px;
+        top: ${originY}px;
+        width: ${size}px;
+        height: ${size}px;
+        background: ${color};
+        border-radius: ${isSquare ? '2px' : '50%'};
+        box-shadow: 0 0 6px ${color};
+      `;
+      container.appendChild(particle);
+
+      // Random trajectory
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = 150 + Math.random() * 400;
+      const destX = Math.cos(angle) * velocity;
+      const destY = Math.sin(angle) * velocity;
+      const rotation = Math.random() * 720 - 360;
+
+      gsap.to(particle, {
+        x: destX,
+        y: destY,
+        rotation: rotation,
+        opacity: 0,
+        scale: 0.3,
+        duration: 1.5 + Math.random() * 1,
+        ease: 'power2.out',
+        delay: Math.random() * 0.3,
+        onComplete: () => particle.remove(),
+      });
+    }
+
+    // Clean up container after all particles done
+    setTimeout(() => {
+      container.classList.add('hidden');
+      container.innerHTML = '';
+    }, 3500);
   }
 
   /**
