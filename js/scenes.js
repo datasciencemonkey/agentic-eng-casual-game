@@ -2421,6 +2421,12 @@ export const scenes = {
           trackId: 'ai-dev-kit',
         },
         {
+          command: 'hands-on-workshop',
+          description: 'Get started with a hands-on workshop.',
+          href: 'https://events.databricks.com/vibetovalue?i=57j7NhljhZjJ5UBvkx3gXfUeAqm1EzhD',
+          trackId: 'hands-on-workshop',
+        },
+        {
           command: 'share',
           description: 'Send this to your engineering leadership.',
           href: `mailto:?subject=${encodeURIComponent('5-minute proof point on agentic delivery \u2014 watch before Thursday')}&body=${encodeURIComponent('Play this before our Thursday meeting:\n\n' + gameUrl)}`,
