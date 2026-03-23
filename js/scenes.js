@@ -193,7 +193,7 @@ export const scenes = {
       const scenarioLines = [
         { text: 'SCENARIO LOADED.', pause: 800 },
         { text: 'Your CEO walks out of a board meeting.', pause: 800 },
-        { text: 'She wants a customer-facing insights app.', pause: 800 },
+        { text: 'She wants a customer insights app for your B2B partners.', pause: 800 },
         { text: 'Connected to your data lake. Governed. In production.', pause: 800 },
         { text: '"How fast can we move?"', pause: 1200 },
       ];
@@ -2403,10 +2403,22 @@ export const scenes = {
           trackId: 'see-it-live',
         },
         {
+          command: 'genie-code',
+          description: 'See Genie Code in action.',
+          href: 'https://www.youtube.com/watch?v=heouBA5U1bE',
+          trackId: 'genie-code',
+        },
+        {
           command: 'try-it-yourself',
           description: 'Run this scenario in a Databricks workspace.',
           href: 'https://datasciencemonkey.github.io/coding-agents-databricks-apps/',
           trackId: 'try-it-yourself',
+        },
+        {
+          command: 'ai-dev-kit',
+          description: 'Try the open-source AI Dev Kit for Databricks.',
+          href: 'https://github.com/databricks-solutions/ai-dev-kit',
+          trackId: 'ai-dev-kit',
         },
         {
           command: 'share',

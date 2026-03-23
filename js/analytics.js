@@ -7,10 +7,8 @@ export class Analytics {
   }
 
   detectBackend() {
-    // If served from FastAPI (port 8000), use same origin
-    // If served from python http.server (port 8080), try localhost:8000
     const port = window.location.port;
-    if (port === '8000') return '';  // same origin
+    if (!port || port === '443' || port === '80' || port === '8000') return '';  // same origin
     return 'http://localhost:8000';  // dev mode
   }
 

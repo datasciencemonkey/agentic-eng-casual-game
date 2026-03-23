@@ -1,8 +1,11 @@
+import os
 import pathlib
 import uuid
 import json
+import hmac
+import hashlib
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, HTMLResponse
@@ -12,15 +15,30 @@ try:
 except ImportError:
     from database import init_db, get_pool, close_db
 
-_PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
+_PROJECT_ROOT = pathlib.Path(os.environ.get("PROJECT_ROOT", pathlib.Path(__file__).resolve().parent.parent))
+_STATS_API_KEY = os.environ.get("STATS_API_KEY", "")
+
+# ---- Input limits ----
+_MAX_STR = 512
+_MAX_EVENT_DATA = 4096
+
+
+def _clamp_str(val, max_len=_MAX_STR):
+    """Truncate string inputs to prevent storage exhaustion."""
+    if val is None:
+        return None
+    if not isinstance(val, str):
+        return None
+    return val[:max_len]
+
 
 app = FastAPI(title="Agentic Engineering P2P — Analytics")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["POST", "GET", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 @app.on_event("startup")
@@ -43,8 +61,11 @@ async def create_session(request: Request):
     async with pool.connection() as conn:
         await conn.execute(
             "INSERT INTO sessions (session_id, ip_address, user_agent, referrer, account_tag, industry_tag) VALUES (%s, %s, %s, %s, %s, %s)",
-            (session_id, ip, body.get("user_agent", ""), body.get("referrer", ""),
-             body.get("account_tag"), body.get("industry_tag"))
+            (session_id, ip,
+             _clamp_str(body.get("user_agent", ""), 1024),
+             _clamp_str(body.get("referrer", ""), 1024),
+             _clamp_str(body.get("account_tag")),
+             _clamp_str(body.get("industry_tag")))
         )
     return {"session_id": session_id}
 
@@ -52,13 +73,22 @@ async def create_session(request: Request):
 @app.post("/api/event")
 async def track_event(request: Request):
     body = await request.json()
+    session_id = _clamp_str(body.get("session_id"), 64)
+    event_type = _clamp_str(body.get("event_type"), 64)
+    if not session_id or not event_type:
+        raise HTTPException(status_code=400, detail="session_id and event_type required")
+
+    event_data_raw = body.get("event_data", {})
+    event_data_str = json.dumps(event_data_raw) if isinstance(event_data_raw, dict) else "{}"
+    if len(event_data_str) > _MAX_EVENT_DATA:
+        event_data_str = "{}"
+
     event_id = str(uuid.uuid4())
     pool = await get_pool()
     async with pool.connection() as conn:
         await conn.execute(
             "INSERT INTO events (event_id, session_id, event_type, event_data) VALUES (%s, %s, %s, %s)",
-            (event_id, body.get("session_id"), body.get("event_type"),
-             json.dumps(body.get("event_data", {})))
+            (event_id, session_id, event_type, event_data_str)
         )
     return {"status": "ok"}
 
@@ -66,7 +96,31 @@ async def track_event(request: Request):
 @app.post("/api/engagement")
 async def update_engagement(request: Request):
     body = await request.json()
-    session_id = body.get("session_id")
+    session_id = _clamp_str(body.get("session_id"), 64)
+    if not session_id:
+        raise HTTPException(status_code=400, detail="session_id required")
+
+    rating = body.get("rating")
+    if rating is not None:
+        rating = int(rating) if isinstance(rating, (int, float)) else None
+        if rating is not None and not (1 <= rating <= 5):
+            rating = None
+
+    total_time = body.get("total_time_seconds", 0)
+    if not isinstance(total_time, (int, float)) or total_time < 0:
+        total_time = 0
+    total_time = min(int(total_time), 86400)  # cap at 24h
+
+    replay_count = body.get("replay_count", 0)
+    if not isinstance(replay_count, (int, float)) or replay_count < 0:
+        replay_count = 0
+    replay_count = min(int(replay_count), 100)
+
+    paths_raw = body.get("paths_completed", [])
+    if not isinstance(paths_raw, list):
+        paths_raw = []
+    paths_completed = json.dumps(paths_raw[:10])
+
     pool = await get_pool()
     async with pool.connection() as conn:
         await conn.execute("""
@@ -82,18 +136,23 @@ async def update_engagement(request: Request):
                 updated_at = now()
         """, (
             session_id,
-            body.get("total_time_seconds", 0),
-            json.dumps(body.get("paths_completed", [])),
-            body.get("replay_count", 0),
-            body.get("reached_reveal", False),
-            body.get("clicked_cta"),
-            body.get("rating")
+            total_time,
+            paths_completed,
+            replay_count,
+            bool(body.get("reached_reveal", False)),
+            _clamp_str(body.get("clicked_cta"), 64),
+            rating
         ))
     return {"status": "ok"}
 
 
 @app.get("/api/stats")
-async def get_stats():
+async def get_stats(authorization: str = Header(default="")):
+    if _STATS_API_KEY:
+        token = authorization.replace("Bearer ", "").strip()
+        if not hmac.compare_digest(token, _STATS_API_KEY):
+            raise HTTPException(status_code=401, detail="Unauthorized")
+
     pool = await get_pool()
     async with pool.connection() as conn:
         cur = await conn.execute("SELECT COUNT(*) FROM sessions")
