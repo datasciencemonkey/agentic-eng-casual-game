@@ -1,6 +1,6 @@
-# Is Dev a Simulation?
+# Agentic P2P
 
-An interactive cinematic experience that puts you in the shoes of an engineering leader faced with a familiar challenge: ship a customer insights app under pressure. Choose between the traditional path and the agent-augmented path — then see the difference side by side.
+A casual game that explores the power of agentic capital. Step into the shoes of an engineering leader faced with a familiar challenge: ship a customer insights app under pressure. Choose between the traditional path and the agent-augmented path — then see the difference side by side.
 
 **[Play it live →](https://datasciencemonkey--agentic-p2p-web.modal.run)**
 

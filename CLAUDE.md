@@ -1,6 +1,6 @@
-# Is Dev a Simulation?
+# Agentic P2P
 
-Interactive cinematic experience contrasting traditional vs agent-augmented enterprise app development on Databricks. Built for SAs/AEs to demo to C-level/senior technical leadership.
+A casual game that explores the power of agentic capital. Contrasts traditional vs agent-augmented enterprise app development on Databricks. Built for SAs/AEs to demo to C-level/senior technical leadership.
 
 **Live:** https://datasciencemonkey--agentic-p2p-web.modal.run
 
