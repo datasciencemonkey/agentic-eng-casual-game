@@ -60,4 +60,4 @@ uv run modal deploy modal_app.py
 
 ## License
 
-Internal field asset — not for public distribution.
+MIT
