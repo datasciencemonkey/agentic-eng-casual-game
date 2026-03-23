@@ -1,0 +1,26 @@
+[project]
+name = "agentic-p2p"
+version = "0.1.0"
+description = "A casual game that explores the power of agentic capital"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+authors = [
+    { name = "Sathish Gangichetty", email = "datasciencemonkey@gmail.com" },
+]
+
+dependencies = [
+    "fastapi[standard]",
+    "psycopg[binary]",
+    "psycopg-pool",
+    "python-dotenv",
+    "modal",
+]
+
+[project.urls]
+Homepage = "https://github.com/datasciencemonkey/agentic-eng-casual-game"
+Live = "https://datasciencemonkey--agentic-p2p-web.modal.run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
